@@ -4,7 +4,7 @@ import type { FetchProviderId, FetchRequest, NormalizedFetchRequest } from '../t
 const DEEPSEEK_MAX_URL_LENGTH = 8192
 
 function isFetchProvider(value: string): value is FetchProviderId {
-  return value === 'tavily' || value === 'exa' || value === 'deepseek' || value === 'zhipu'
+  return value === 'tavily' || value === 'exa' || value === 'deepseek' || value === 'zhipu' || value === 'tinyfish'
 }
 
 export function normalizeFetchRequest<P extends FetchProviderId>(request: FetchRequest<P>): NormalizedFetchRequest<P> {
@@ -25,7 +25,7 @@ export function normalizeFetchRequest<P extends FetchProviderId>(request: FetchR
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new InvalidRequestError('Fetch URL must use http or https', { provider, operation: 'fetch' })
   }
-  if ((provider === 'deepseek' || provider === 'zhipu') && (url.username !== '' || url.password !== '')) {
+  if ((provider === 'deepseek' || provider === 'zhipu' || provider === 'tinyfish') && (url.username !== '' || url.password !== '')) {
     throw new InvalidRequestError('Fetch URL must not include credentials', { provider, operation: 'fetch' })
   }
   const normalizedUrl = url.toString()

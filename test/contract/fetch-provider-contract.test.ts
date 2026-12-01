@@ -1,3 +1,4 @@
+import { tinyfishFetchResponse } from '../fixtures/tinyfish.js'
 import { createFetchProviderRegistry } from '../../src/registry.js'
 import { makeContext, makeFetchContext } from '../helpers.js'
 
@@ -5,6 +6,7 @@ const url = 'https://example.com/article'
 
 describe('fetch provider contract', () => {
   test.each([
+    { provider: 'tinyfish' as const, config: { tinyfish: { apiKey: 'test-key' } }, payload: tinyfishFetchResponse, endpoint: 'https://api.fetch.tinyfish.ai' },
     { provider: 'deepseek' as const, config: { deepseek: { apiKey: 'test-key' } }, payload: { title: 'Article', content: '# Article' }, endpoint: 'https://api.deepseek.com/v1/tools/fetch' },
     { provider: 'zhipu' as const, config: { zhipu: { apiKey: 'test-key' } }, payload: { reader_result: { title: 'Article', content: '# Article' } }, endpoint: 'https://open.bigmodel.cn/api/paas/v4/reader' },
   ])('$provider returns a normalized fetch result', async (testCase) => {

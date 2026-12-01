@@ -10,7 +10,7 @@
 [![npm version](https://img.shields.io/npm/v/searchsuite)](https://www.npmjs.com/package/searchsuite) · [Project website](https://searchsuite.vercel.app)
 
 One typed API for Baidu, Doubao, Tavily, Exa, Serper, DeepSeek, Zhipu, Bocha,
-Alibaba, and AnySearch, with Tavily, Exa, DeepSeek, and Zhipu page content fetching.
+Alibaba, AnySearch, and TinyFish, with Tavily, Exa, DeepSeek, Zhipu, and TinyFish page content fetching.
 
 SearchSuite is a framework-independent TypeScript SDK. Choose a Provider by
 name, then use the operation you need:
@@ -96,6 +96,7 @@ control.
 | Bocha | `bocha:web` | `BOCHA_API_KEY` |
 | Alibaba | `alibaba:web` | `DASHSCOPE_API_KEY`; explicit workspace `baseUrl` required |
 | AnySearch | `anysearch:web` | `ANYSEARCH_API_KEY` (optional for anonymous search) |
+| TinyFish | `tinyfish:web` | `TINYFISH_API_KEY` |
 
 Switching providers only requires changing `provider`:
 
@@ -125,12 +126,12 @@ const response = await alibaba.search({
 
 Choose the origin matching your workspace. Alibaba generates an answer with
 search sources; model/token and search charges may both apply. `maxResults`
-only caps the returned sources locally. Tavily, Exa, DeepSeek, and Zhipu also
+only caps the returned sources locally. Tavily, Exa, DeepSeek, Zhipu, and TinyFish also
 provide page content fetching.
 
 ## Scope
 
-The framework-agnostic SDK includes ten search Provider adapters and four
+The framework-agnostic SDK includes eleven search Provider adapters and five
 page-content fetch adapters. Its scope excludes routing, fallback,
 retries, multi-key selection, result fusion, reranking, caching, Crawl, a
 gateway, SaaS features, or a DeepSeek Harness plugin.

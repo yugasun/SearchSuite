@@ -4,7 +4,7 @@
 
 目标版本：v0.1.0
 
-最后更新：2026-08-23
+最后更新：2026-12-01
 
 ## 1. 问题与方案
 
@@ -22,13 +22,13 @@ Application / Agent / RAG / dsh-web-search
            Explicit Lazy Registry
                      │
  Baidu / Doubao / Tavily / Exa / Serper
- DeepSeek / Zhipu / Bocha / Alibaba / AnySearch
+ DeepSeek / Zhipu / Bocha / Alibaba / AnySearch / TinyFish
                      │
               Native fetch API
 ```
 
-SDK 提供统一的 Provider-first Search API、Tavily、Exa、DeepSeek、Zhipu 内容获取
-和十个搜索 Provider Adapter。自动选择、fallback、retry、跨 Provider 路由、搜索组合与
+SDK 提供统一的 Provider-first Search API、Tavily、Exa、DeepSeek、Zhipu、TinyFish 内容获取
+和十一个搜索 Provider Adapter。自动选择、fallback、retry、跨 Provider 路由、搜索组合与
 框架插件均不在 SDK 范围内。
 
 ## 2. v0.1 设计基线
@@ -124,6 +124,7 @@ zhipu:web
 bocha:web
 alibaba:web
 anysearch:web
+tinyfish:web
 ```
 
 调用方只传 `provider: 'baidu'` 等 Provider 名称；模式通过 Provider 默认值或
@@ -143,15 +144,24 @@ AnySearch 默认使用单次 `POST /v1/search`，最多请求 10 条。未配置
 `fetch()` Provider。HTTP 402 映射为 `QuotaExceededError`，丢弃可能携带自动生成
 凭据的响应正文。
 
+TinyFish 默认使用 `tinyfish:web`，通过 `X-API-Key` 认证（`TINYFISH_API_KEY`）。
+搜索单次 GET `https://api.search.tinyfish.ai`，本地最多保留 10 条结果；
+支持手动 `page`（0–10），不自动分页。域名过滤映射为逗号分隔列表，
+`timeRange` 转为分钟数（日/周/月/年按 1/7/30/365 天）；`research_paper` 不支持该参数。
+内容获取单次 POST `https://api.fetch.tinyfish.ai`，默认 Markdown，支持 HTML。
+`baseUrl` 与 `fetchBaseUrl` 分别覆盖两个端点。HTTP 402 映射为 `QuotaExceededError`，
+丢弃响应体；单 URL 失败返回对应状态码，未提供时按错误类型映射 404/504/502。
+SDK 取消和超时使用既有语义，不增加请求次数。
+
 适配器能力映射（`content` 为声明的 capability flag，不代表独立 Fetch）：
 
-| 公共能力 | Baidu | Doubao | Tavily | Exa | Serper | DeepSeek | Zhipu | Bocha | Alibaba | AnySearch |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `includeDomains` | — | — | Yes | — | — | — | — | — | — | — |
-| `excludeDomains` | — | — | Yes | — | — | — | — | — | — | — |
-| `timeRange` | — | — | Yes | — | — | — | — | Yes | — | — |
-| `content` | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — | Yes |
-| score mapping | — | — | Yes | — | — | Yes | — | — | — | — |
+| 公共能力 | Baidu | Doubao | Tavily | Exa | Serper | DeepSeek | Zhipu | Bocha | Alibaba | AnySearch | TinyFish |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `includeDomains` | — | — | Yes | — | — | — | — | — | — | — | Yes |
+| `excludeDomains` | — | — | Yes | — | — | — | — | — | — | — | Yes |
+| `timeRange` | — | — | Yes | — | — | — | — | Yes | — | — | Yes |
+| `content` | — | Yes | Yes | Yes | Yes | Yes | Yes | Yes | — | Yes | — |
+| score mapping | — | — | Yes | — | — | Yes | — | — | — | — | — |
 
 Bocha 的通用 `timeRange` 映射为 `freshness`；显式 `providerOptions.freshness`
 优先。智谱 Sogou 搜索会将请求条数向上取整到 10 条档位，之后仍按调用方
@@ -187,7 +197,9 @@ src/
     ├── zhipu.ts
     ├── bocha.ts
     ├── alibaba.ts
-    └── anysearch.ts
+    ├── anysearch.ts
+    ├── tinyfish.ts
+    └── tinyfish-fetch.ts
 
 test/
 ├── helpers.ts
@@ -332,10 +344,10 @@ CI 不运行 Live Test，也不创建 tarball。以下是发布前手工检查�
 
 - [x] `searchsuite` 本地包可构建为 Node.js 24+ 纯 ESM 产物；
 - [x] `SearchSuite.search()` 的 Provider/options 类型推导与兼容 engine 入口已实现；
-- [x] `SearchSuite.fetch()` 与 Tavily、Exa、DeepSeek、Zhipu 内容 Provider 已实现；
+- [x] `SearchSuite.fetch()` 与 Tavily、Exa、DeepSeek、Zhipu、TinyFish 内容 Provider 已实现；
 - [x] DeepSeek fetch URL credential and 8192-character boundary validation is implemented;
 - [x] Zhipu Reader maps only documented request options; Bocha and Alibaba have no independent fetch adapter.
-- [x] Baidu、Doubao、Tavily、Exa、Serper、DeepSeek、Zhipu、Bocha、Alibaba 通过显式 Registry 惰性加载；
+- [x] Baidu、Doubao、Tavily、Exa、Serper、DeepSeek、Zhipu、Bocha、Alibaba、AnySearch、TinyFish 通过显式 Registry 惰性加载；
 - [x] 统一请求、answer、result、usage、capability、warning 与异常契约；
 - [x] 支持显式配置、环境变量、注入 fetch 与 AbortSignal；
 - [x] Response、Result、Usage 与 Error 可保留安全 `raw`；

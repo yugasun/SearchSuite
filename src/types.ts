@@ -1,8 +1,8 @@
 import type { ProviderCapabilities } from './capabilities.js'
 
-export type ProviderId = 'baidu' | 'doubao' | 'tavily' | 'exa' | 'serper' | 'deepseek' | 'zhipu' | 'bocha' | 'alibaba' | 'anysearch'
+export type ProviderId = 'baidu' | 'doubao' | 'tavily' | 'exa' | 'serper' | 'deepseek' | 'zhipu' | 'bocha' | 'alibaba' | 'anysearch' | 'tinyfish'
 
-export type FetchProviderId = 'tavily' | 'exa' | 'deepseek' | 'zhipu'
+export type FetchProviderId = 'tavily' | 'exa' | 'deepseek' | 'zhipu' | 'tinyfish'
 
 export type BaiduSearchMode = 'web' | 'ai'
 
@@ -19,6 +19,7 @@ export interface EngineMap {
   bocha: 'web'
   alibaba: 'web'
   anysearch: 'web'
+  tinyfish: 'web'
 }
 
 export type SearchEngine = {
@@ -110,6 +111,14 @@ export interface AlibabaSearchOptions {
   model?: string
 }
 
+export interface TinyFishSearchOptions {
+  purpose?: string
+  location?: string
+  language?: string
+  page?: number
+  domainType?: 'web' | 'news' | 'research_paper'
+}
+
 export type ProviderOptionsFor<E extends SearchEngine> =
   E extends 'baidu:web' ? NoProviderOptions
     : E extends 'baidu:ai' ? BaiduAiSearchOptions
@@ -124,7 +133,8 @@ export type ProviderOptionsFor<E extends SearchEngine> =
                       : E extends 'bocha:web' ? BochaSearchOptions
                         : E extends 'alibaba:web' ? AlibabaSearchOptions
                           : E extends 'anysearch:web' ? NoProviderOptions
-                            : never
+                            : E extends 'tinyfish:web' ? TinyFishSearchOptions
+                              : never
 
 export type SearchOptionsFor<P extends ProviderId> =
   P extends 'baidu' ? BaiduSearchOptions
@@ -137,7 +147,8 @@ export type SearchOptionsFor<P extends ProviderId> =
                 : P extends 'bocha' ? BochaSearchOptions
                   : P extends 'alibaba' ? AlibabaSearchOptions
                     : P extends 'anysearch' ? NoProviderOptions
-                      : never
+                      : P extends 'tinyfish' ? TinyFishSearchOptions
+                        : never
 
 export interface SearchRequest<E extends SearchEngine = SearchEngine> {
   engine: E
@@ -242,12 +253,22 @@ export interface ZhipuFetchOptions {
   withLinksSummary?: boolean
 }
 
+export interface TinyFishFetchOptions {
+  format?: 'markdown' | 'html'
+  purpose?: string
+  links?: boolean
+  imageLinks?: boolean
+  ttl?: number
+  perUrlTimeoutMs?: number
+}
+
 export type FetchOptionsFor<P extends FetchProviderId> =
   P extends 'tavily' ? TavilyFetchOptions
     : P extends 'exa' ? ExaFetchOptions
     : P extends 'deepseek' ? DeepSeekFetchOptions
       : P extends 'zhipu' ? ZhipuFetchOptions
-        : never
+        : P extends 'tinyfish' ? TinyFishFetchOptions
+          : never
 
 export interface FetchRequest<P extends FetchProviderId = FetchProviderId> {
   provider: P
@@ -284,6 +305,11 @@ export type BochaConfig = ProviderConfig
 export type AlibabaConfig = ProviderConfig
 export type AnySearchConfig = ProviderConfig
 
+export interface TinyFishConfig extends ProviderConfig {
+  /** Override the TinyFetch endpoint independently of the search baseUrl. */
+  fetchBaseUrl?: string
+}
+
 export interface ProviderConfigMap {
   baidu?: BaiduConfig
   doubao?: DoubaoConfig
@@ -295,6 +321,7 @@ export interface ProviderConfigMap {
   bocha?: BochaConfig
   alibaba?: AlibabaConfig
   anysearch?: AnySearchConfig
+  tinyfish?: TinyFishConfig
 }
 
 export type UnsupportedParamMode = 'strict' | 'warn' | 'ignore'

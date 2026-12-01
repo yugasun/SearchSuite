@@ -7,7 +7,7 @@ exports a framework-independent `WebFetchProvider` seam and a provider-first
 content retrieval API.
 
 The [shared architecture diagram](architecture.svg), used by the landing page
-and both READMEs, shows the nine search provider choices as a horizontal map.
+and both READMEs, illustrates nine example search provider choices as a horizontal map.
 On the landing page it appears immediately after the hero and stats, before
 the capability details. Moving highlights illustrate alternative request
 paths, not parallel requests. Each call still selects one provider explicitly.
@@ -60,10 +60,10 @@ There are no hidden retries, fallback requests, or composition calls.
 `SearchSuite.fetch()` follows the same lifecycle with a separate lazy fetch
 registry. Before provider initialization, `src/internal/fetch-normalize.ts` owns
 URL parsing, HTTP(S) validation, and provider-specific URL restrictions:
-DeepSeek and Zhipu reject credentials, and DeepSeek limits the serialized URL to
+DeepSeek, Zhipu, and TinyFish reject credentials, and DeepSeek limits the serialized URL to
 8192 characters. Adapters receive the normalized URL without repeating these
 checks. The selected adapter maps to Tavily Extract, Exa Contents, DeepSeek Fetch,
-or Zhipu Reader and returns normalized content plus latency. Search and fetch
+Zhipu Reader, or TinyFetch and returns normalized content plus latency. Search and fetch
 capabilities remain separate.
 
 ## Component responsibilities
@@ -126,8 +126,8 @@ absolute HTTP(S) page URL and returns either HTML or text content, an HTTP
 status, and an explicit truncation flag. Its `id`, `available()`, and
 `fetch(request, signal?)` shape is compatible with dsh-web's provider contract.
 Provider selection, fallback, and direct HTTP fetching remain owned by an
-integration layer. SearchSuite owns the explicit Tavily, Exa, DeepSeek, and
-Zhipu content adapters, but still does not perform cross-Provider routing.
+integration layer. SearchSuite owns the explicit Tavily, Exa, DeepSeek, Zhipu, and
+TinyFish content adapters, but still does not perform cross-Provider routing.
 
 ## Configuration lifecycle
 

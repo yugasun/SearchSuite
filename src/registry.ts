@@ -40,6 +40,7 @@ const builtInFactories: Record<ProviderId, ProviderFactory> = {
   zhipu: async (context) => (await import('./providers/zhipu.js')).createZhipuProvider(context),
   bocha: async (context) => (await import('./providers/bocha.js')).createBochaProvider(context),
   alibaba: async (context) => (await import('./providers/alibaba.js')).createAlibabaProvider(context),
+  tinyfish: async (context) => (await import('./providers/tinyfish.js')).createTinyFishProvider(context),
   anysearch: async (context) => (await import('./providers/anysearch.js')).createAnySearchProvider(context),
 }
 
@@ -56,6 +57,7 @@ const builtInFetchFactories: Record<FetchProviderId, FetchProviderFactory> = {
   exa: async (context) => (await import('./providers/exa-fetch.js')).createExaFetchProvider(context),
   deepseek: async (context) => (await import('./providers/deepseek-fetch.js')).createDeepSeekFetchProvider(context),
   zhipu: async (context) => (await import('./providers/zhipu-fetch.js')).createZhipuFetchProvider(context),
+  tinyfish: async (context) => (await import('./providers/tinyfish-fetch.js')).createTinyFishFetchProvider(context),
 }
 
 export function createFetchProviderRegistry(overrides: FetchProviderFactoryMap = {}): FetchProviderRegistry {

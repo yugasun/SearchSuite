@@ -112,3 +112,13 @@ await client.search({
     chunksPerSource: 2,
   },
 })
+
+const tinyfishSearch: SearchResponse<'tinyfish:web'> = await new SearchSuite({ providers: { tinyfish: { apiKey: 'test', fetchBaseUrl: 'https://example.com' } } }).search({ provider: 'tinyfish', query: 'test', providerOptions: { page: 0, domainType: 'news' } })
+const tinyfishFetch = await new SearchSuite().fetch({ provider: 'tinyfish', url: 'https://example.com', providerOptions: { format: 'html', ttl: 0 } })
+const tinyfishId: 'tinyfish' = tinyfishFetch.provider
+void tinyfishSearch
+void tinyfishId
+// @ts-expect-error TinyFish search does not support Tavily options.
+await new SearchSuite().search({ provider: 'tinyfish', query: 'test', providerOptions: { includeAnswer: true } })
+// @ts-expect-error TinyFish fetch only supports text and HTML representations.
+await new SearchSuite().fetch({ provider: 'tinyfish', url: 'https://example.com', providerOptions: { format: 'json' } })
