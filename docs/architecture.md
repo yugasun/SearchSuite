@@ -7,7 +7,7 @@ exports a framework-independent `WebFetchProvider` seam and a provider-first
 content retrieval API.
 
 The [shared architecture diagram](architecture.svg), used by the landing page
-and both READMEs, illustrates nine example search provider choices as a horizontal map.
+and both READMEs, illustrates all eleven search provider choices as a horizontal map.
 On the landing page it appears immediately after the hero and stats, before
 the capability details. Moving highlights illustrate alternative request
 paths, not parallel requests. Each call still selects one provider explicitly.
