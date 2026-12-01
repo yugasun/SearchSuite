@@ -12,6 +12,7 @@ const ENGINE_ALLOWLIST: Record<ProviderId, readonly string[]> = {
   bocha: ['web'],
   alibaba: ['web'],
   anysearch: ['web'],
+  tinyfish: ['web'],
 }
 
 export interface ParsedEngine {
@@ -74,6 +75,7 @@ function selectedEngine(provider: ProviderId, options: Record<string, unknown>):
     case 'bocha':
     case 'alibaba':
     case 'anysearch':
+    case 'tinyfish':
       return 'web'
   }
 }

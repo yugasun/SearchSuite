@@ -57,7 +57,7 @@ request still uses `provider: 'tavily'`.
 [`ProviderSearchRequest`](../src/types.ts) contains:
 
 - `provider`: one of `baidu`, `doubao`, `tavily`, `exa`, `serper`, `deepseek`,
-  `zhipu`, `bocha`, `alibaba`, or `anysearch`.
+  `zhipu`, `bocha`, `alibaba`, `anysearch`, or `tinyfish`.
 - `query`: the search query.
 - `maxResults`: requested result count; defaults to `10`.
 - `includeDomains` and `excludeDomains`: optional domain filters.
@@ -91,6 +91,8 @@ returned source list locally, not the generated answer, token use, or search cos
 AnySearch resolves to `anysearch:web` and supports anonymous search when
 `providers.anysearch.apiKey` and `ANYSEARCH_API_KEY` are unset. See the
 [AnySearch provider guide](providers.md#anysearch) for its limits.
+TinyFish resolves to `tinyfish:web`; see the [TinyFish guide](providers.md#tinyfish)
+for search filters, content options and independent endpoint configuration.
 
 ## `fetch(request)`
 
@@ -102,8 +104,8 @@ const page = await client.fetch({
 })
 ```
 
-`fetch<P extends FetchProviderId>()` supports `tavily`, `exa`, `deepseek`, and
-`zhipu`. The Provider adapter chooses the upstream content endpoint internally.
+`fetch<P extends FetchProviderId>()` supports `tavily`, `exa`, `deepseek`,
+`zhipu`, and `tinyfish`. The Provider adapter chooses the upstream content endpoint internally.
 The response contains `provider`, the requested URL, `statusCode`, text or HTML
 `body`, `truncated`, and `latencyMs`.
 
@@ -212,7 +214,7 @@ The shared HTTP boundary currently maps:
 | Condition | Error |
 | --- | --- |
 | HTTP 401 or 403 | `AuthenticationError` |
-| HTTP 402 from AnySearch | `QuotaExceededError` |
+| HTTP 402 from AnySearch or TinyFish | `QuotaExceededError` |
 | HTTP 429 | `RateLimitError` |
 | HTTP 400 or 422 | `InvalidRequestError` |
 | HTTP 408 | `SearchTimeoutError` |
@@ -221,8 +223,8 @@ The shared HTTP boundary currently maps:
 | SDK deadline | `SearchTimeoutError` |
 | Other fetch/network failure | `ProviderUnavailableError` |
 
-For AnySearch HTTP 402, the SDK discards the upstream body because it can contain
-generated credentials.
+For AnySearch and TinyFish HTTP 402, the SDK discards the upstream body to avoid
+preserving potential credentials.
 
 The `retryable` flag is metadata only. SearchSuite v0.1 does not retry, route,
 or fall back automatically.

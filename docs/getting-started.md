@@ -24,6 +24,7 @@ SearchSuite resolves credentials when a provider is first used:
 | Exa | `EXA_API_KEY` |
 | Serper | `SERPER_API_KEY` |
 | AnySearch | `ANYSEARCH_API_KEY` (optional) |
+| TinyFish | `TINYFISH_API_KEY` |
 
 Configuration is resolved independently for each field:
 
@@ -104,7 +105,7 @@ node --env-file=.env app.mjs
 
 The same request shape works with any implemented Provider once its credential
 is available. See [Providers](providers.md) for defaults and typed
-`providerOptions`. Tavily, Exa, DeepSeek, and Zhipu support
+`providerOptions`. Tavily, Exa, DeepSeek, Zhipu, and TinyFish support
 `client.fetch({ provider, url })`.
 
 ## Troubleshooting

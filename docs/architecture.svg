@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" role="img" aria-labelledby="title description" fill="none">
   <title id="title">One API. Your choice of search provider.</title>
-  <desc id="description">An application calls SearchSuite, which explicitly loads the selected provider adapter and makes at most one upstream request. Curved branches show nine supported search providers: Baidu, Doubao, Tavily, Exa, Serper, DeepSeek, Zhipu, Bocha, and Alibaba. Animated highlights illustrate alternative paths, not parallel requests. Normalized results return to the application. Motion is disabled when reduced motion is preferred.</desc>
+  <desc id="description">An application calls SearchSuite, which explicitly loads the selected provider adapter and makes at most one upstream request. Curved branches illustrate nine example search providers: Baidu, Doubao, Tavily, Exa, Serper, DeepSeek, Zhipu, Bocha, and Alibaba. Animated highlights illustrate alternative paths, not parallel requests. Normalized results return to the application. Motion is disabled when reduced motion is preferred.</desc>
   <!-- Provider artwork: LobeHub Icons 1.102.0, https://github.com/lobehub/lobe-icons (MIT).
        Serper artwork: https://serper.dev/safari-pinned-tab.svg. Brand marks belong to their respective owners.
        MIT License — Copyright (c) 2023 LobeHub

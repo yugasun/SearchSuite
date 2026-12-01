@@ -7,6 +7,8 @@ import { deepseekResponse } from '../fixtures/deepseek.js'
 import { zhipuResponse } from '../fixtures/zhipu.js'
 import { bochaResponse } from '../fixtures/bocha.js'
 import { alibabaResponse } from '../fixtures/alibaba.js'
+import { tinyfishResponse } from '../fixtures/tinyfish.js'
+import { createTinyFishProvider } from '../../src/providers/tinyfish.js'
 import { anysearchResponse } from '../fixtures/anysearch.js'
 import { makeContext, makeRequest, makeSearchContext } from '../helpers.js'
 import type { SearchProvider } from '../../src/provider.js'
@@ -37,6 +39,7 @@ const cases: Array<{
   { engine: 'zhipu:web', provider: createZhipuProvider, config: { zhipu: { apiKey: 'test' } }, body: zhipuResponse },
   { engine: 'bocha:web', provider: createBochaProvider, config: { bocha: { apiKey: 'test' } }, body: bochaResponse },
   { engine: 'alibaba:web', provider: createAlibabaProvider, config: { alibaba: { apiKey: 'test', baseUrl: 'https://dashscope.aliyuncs.com' } }, body: alibabaResponse },
+  { engine: 'tinyfish:web', provider: createTinyFishProvider, config: { tinyfish: { apiKey: 'test' } }, body: tinyfishResponse },
   { engine: 'anysearch:web', provider: createAnySearchProvider, config: { anysearch: { apiKey: 'test' } }, body: anysearchResponse },
 ]
 
