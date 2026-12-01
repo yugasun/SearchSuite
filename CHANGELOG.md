@@ -1,5 +1,11 @@
 # searchsuite
 
+## 0.4.0
+
+### Minor Changes
+
+- 9e19b17: Add TinyFish web search and page content fetching with `TINYFISH_API_KEY`, typed provider options, independent endpoint overrides, and quota error mapping.
+
 ## 0.3.0
 
 ### Minor Changes
