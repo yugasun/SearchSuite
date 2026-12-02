@@ -1,10 +1,13 @@
 # SearchSuite documentation
 
-SearchSuite is a framework-independent, ESM-only TypeScript SDK for using Baidu,
-Doubao, Tavily, Exa, and Serper through one typed search API.
+SearchSuite is a framework-independent, ESM-only TypeScript SDK (`searchsuite`)
+and CLI (`@searchsuite/cli`) for
+unified search across eleven providers and page content fetching across five.
 
 ## Use SearchSuite
 
+- [CLI](cli.md) — search, configure explicit ordered backups, fetch a page,
+  and consume normalized JSON or text without writing SDK code.
 - [Getting started](getting-started.md) — install the package, configure
   credentials, run a first search, and troubleshoot common usage errors.
 - [Providers](providers.md) — choose a Provider and understand credentials,

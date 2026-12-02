@@ -1,73 +1,76 @@
 # SearchSuite
 
-[English](README.md)
+[English](README.md) · [项目主页](https://searchsuite.vercel.app) · [开发文档](docs/README.md)
 
 [![CI](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/searchsuite?label=SDK)](https://www.npmjs.com/package/searchsuite)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
 ![ESM only](https://img.shields.io/badge/modules-ESM--only-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[![npm version](https://img.shields.io/npm/v/searchsuite)](https://www.npmjs.com/package/searchsuite) · [项目主页](https://searchsuite.vercel.app)
+**面向 AI Agent 和 TypeScript 应用的统一网页搜索与正文获取工具。**
 
-用一套类型安全的 API 接入百度、豆包、Tavily、Exa、Serper、DeepSeek、智谱、博查、
-阿里云、AnySearch 和 TinyFish 搜索，并通过 Tavily、Exa、DeepSeek、智谱和 TinyFish 获取网页内容。
+通过统一接口接入 **11 家搜索服务**和 **5 家网页内容服务**。选择自己喜欢的搜索引擎，无需重写应用即可切换 Provider，也可以配置有序主备，提高搜索可靠性。
 
-SearchSuite 是独立于框架的 TypeScript SDK。调用方只需要选择 Provider，
-再使用搜索或内容获取接口：
+## 选择接入方式
 
-![SearchSuite 架构图](docs/architecture.svg)
+| 使用场景 | 接入方式 |
+| --- | --- |
+| 在 TypeScript / Node.js 应用中集成搜索 | [`searchsuite`](packages/sdk/README.md) — 零运行时依赖 SDK |
+| 在终端中搜索、获取正文或配置主备 | [`@searchsuite/cli`](packages/cli/README.md) — 独立 CLI |
+| 为支持 Shell 的 AI Agent 提供可复用搜索能力 | [SearchSuite Skill](skills/searchsuite/SKILL.md) — 基于 CLI |
 
-请求流程和组件职责详见[架构文档](docs/architecture.md)。
+需要 Node.js 24 或更高版本，SDK 仅支持 ESM。下方 CLI 示例使用新的独立 npm 包；首次发布前，可按本文开发章节使用本地构建版本。
+
+## 快速开始
+
+### CLI
+
+查看支持的 Provider，打开官方 API Key 获取页面：
+
+```sh
+npx @searchsuite/cli providers --format text
+npx @searchsuite/cli auth tavily --open --format text
+```
+
+将 API Key 设置为环境变量，或写入当前工作目录的 `.env`：
+
+```dotenv
+TAVILY_API_KEY=<your-api-key>
+```
+
+执行搜索和网页内容获取：
+
+```sh
+npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5
+npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tavily --format text
+```
+
+也可以全局安装，直接使用简短的 `searchsuite` 命令：
+
+```sh
+npm install -g @searchsuite/cli
+searchsuite search Node.js documentation --max-results 5
+```
+
+CLI 默认输出标准化 JSON，使用 `--format text` 可获得易读文本。未显式指定 Provider 时，依次使用命令对应的环境变量默认值（`SEARCHSUITE_ENGINE` 或 `SEARCHSUITE_FETCH_PROVIDER`）、Provider 列表中首个符合条件且已配置凭据的服务。也支持 `--api-key` 覆盖主 Provider 的凭据，但建议使用环境变量，避免密钥出现在 Shell 历史记录中。不隐式添加备用 Provider，也不自动验证凭据。
+
+[CLI 完整指南 →](docs/cli.md)
+
+### TypeScript SDK
+
+```sh
+npm install searchsuite
+```
+
+在服务端环境中配置 `TAVILY_API_KEY` 后：
 
 ```ts
 import { SearchSuite } from 'searchsuite'
 
 const client = new SearchSuite()
 const response = await client.search({
-  provider: 'tavily',
-  query: 'Recent advances in AI agent search',
-  maxResults: 5,
-})
-
-const page = await client.fetch({
-  provider: 'deepseek',
-  url: 'https://example.com/article',
-})
-```
-
-## 特性
-
-- 根据 Provider 推断 `providerOptions` 和响应类型。
-- 统一结果、用量、延迟、warning 和稳定的错误类型。
-- 使用原生 `fetch`、`AbortSignal`；仅支持 ESM，零运行时依赖。
-- Provider Adapter 保持轻量，不隐藏重试、回退、路由或缓存逻辑。
-- 提供 Provider-backed 的 `fetch()` 内容获取接口，并导出与 dsh-web 兼容的
-  `WebFetchProvider` 契约。
-
-## 环境要求
-
-- Node.js 24 或更高版本
-- ESM 项目；不支持 CommonJS 和 `require()`
-
-## 安装
-
-从 npm 安装 SearchSuite：
-
-```sh
-npm install searchsuite
-```
-
-## 快速开始
-
-在服务端环境中设置 Provider 凭据，然后调用 SDK：
-
-```js
-import { SearchSuite } from 'searchsuite'
-
-// searchsuite 会读取配置的 TAVILY_API_KEY
-const client = new SearchSuite()
-const response = await client.search({
-  provider: 'tavily',
+  engine: 'tavily:advanced',
   query: 'Recent advances in AI agent search',
   maxResults: 5,
 })
@@ -75,15 +78,50 @@ const response = await client.search({
 for (const result of response.results) {
   console.log(result.title, result.url)
 }
+
+const page = await client.fetch({
+  provider: 'tavily',
+  url: 'https://nodejs.org/en/learn',
+})
 ```
 
-SearchSuite 会在 Provider 首次使用时读取环境变量，但不会自行加载 `.env` 文件；
-本地开发可使用 Node.js `--env-file=.env`，生产环境请使用部署平台的密钥配置。
-不要将凭据暴露到浏览器 bundle 或提交到代码仓库。
+使用 `provider: 'tavily'` 可直接选择该服务的默认引擎。SDK 自动推断 Provider 专属参数和响应类型，并将各服务的通用结果字段标准化。
 
-## 顺序故障切换
+与 CLI 不同，SDK 不自动加载 `.env`，请使用服务端环境变量或 Node.js 的 `--env-file=.env`。不要在浏览器 bundle 或代码仓库中暴露 API Key。
 
-使用可选的 `SearchRouter`，按优先顺序配置主搜索 Provider 和备用 Provider：
+[SDK 入门指南 →](docs/getting-started.md) · [API 参考 →](docs/api-reference.md)
+
+## 支持的 Provider
+
+以下服务均支持搜索。每行第一个模式为默认模式；使用 `provider:mode` 可指定具体引擎。
+
+| Provider | 搜索模式 | 网页内容 | 凭据环境变量 |
+| --- | --- | :---: | --- |
+| 百度 Baidu | `web`, `ai` | — | `BAIDU_API_KEY` 或 `QIANFAN_API_KEY` |
+| 豆包 Doubao | `custom`, `global` | — | `DOUBAO_API_KEY` 或 `DOUBAO_SEARCH_API_KEY` |
+| Tavily | `basic`, `advanced`, `fast`, `ultra-fast` | 支持 | `TAVILY_API_KEY` |
+| Exa | `auto`, `keyword`, `neural` | 支持 | `EXA_API_KEY` |
+| Serper | `google` | — | `SERPER_API_KEY` |
+| DeepSeek | `web` | 支持 | `DEEPSEEK_API_KEY` |
+| 智谱 Zhipu | `web` | 支持 | `ZHIPU_API_KEY` |
+| 博查 Bocha | `web` | — | `BOCHA_API_KEY` |
+| 阿里云 Alibaba | `web` | — | `DASHSCOPE_API_KEY` |
+| AnySearch | `web` | — | `ANYSEARCH_API_KEY`（可选） |
+| TinyFish | `web` | 支持 | `TINYFISH_API_KEY` |
+
+阿里云还需配置工作空间的 endpoint origin（SDK 中为 `baseUrl`，CLI 中为 `SEARCHSUITE_ALIBABA_BASE_URL`）。AnySearch 显式选择时支持匿名搜索。各 Provider 的能力、模式、结果条数限制及费用有所不同，请参阅 [Provider 指南](docs/providers.md)。也可以通过 `searchsuite/catalog` 在程序中读取 Provider 元数据。
+
+## 可靠搜索：显式主备切换
+
+选择一个主引擎并按顺序配置备用引擎。可选 Router 只在符合条件的失败发生时，按顺序尝试下一条路由。
+
+```sh
+npx @searchsuite/cli search Node.js documentation \
+  --provider tavily --backup tinyfish --backup exa:neural \
+  --max-results 5 --timeout-ms 15000
+```
+
+TypeScript 中使用相同的路由策略：
 
 ```ts
 import { SearchRouter, SearchSuite } from 'searchsuite'
@@ -93,83 +131,67 @@ const router = new SearchRouter({
   routes: [
     { provider: 'tavily' },
     { provider: 'tinyfish' },
+    { engine: 'exa:neural' },
   ],
 })
 
-const response = await router.search({ query: '固态电池最新研究论文' })
-console.log(response.routing, response.results)
+const response = await router.search({
+  query: 'Node.js documentation',
+  maxResults: 5,
+  timeoutMs: 15_000,
+})
+console.log(response.results, response.routing)
 ```
 
-配置对应 Provider 的凭据即可使用。限流、可重试的上游不可用错误、超时或额度耗尽时，
-依次切换至下一路由；成功（含空结果）、认证失败、无效请求或配置、不支持的能力及调用方取消均停止执行。
-所有路由尝试均严格保留请求能力。默认最多尝试所有已配置路由，设置 `execution.maxAttempts: 1`
-可禁用备用路由。总超时默认使用 client 的超时配置；未指定 `execution.perAttemptTimeoutMs` 时，
-每次尝试可使用的时间为剩余总预算除以剩余允许尝试次数。
-`routing.attempts` 和 `routing.requestCount` 记录尝试详情及实际网络请求数，失败的 SDK 错误也可附带诊断。
-详见[顺序故障切换指南](docs/routing.md)。
+- **继续切换：** 限流、可重试的服务不可用错误、超时、配额耗尽（可配置）。
+- **立即停止：** 成功（包括空结果）、认证失败、无效配置或输入、能力不支持、调用方取消。
+- **执行有界：** 最多八条路由，顺序执行，共享总超时预算；不重复尝试同一路由、不隐式添加备份。
+- **过程透明：** `routing.attempts` 和 `routing.requestCount` 提供尝试记录和实际请求次数。
 
-## 支持的 Provider
+请为配置的 Provider 准备对应凭据。[主备路由指南 →](docs/routing.md)
 
-| Provider | 默认搜索模式 | 环境变量 |
-| --- | --- | --- |
-| Baidu | `baidu:web`, `baidu:ai` | `BAIDU_API_KEY` 或 `QIANFAN_API_KEY` |
-| Doubao | `doubao:custom`, `doubao:global` | `DOUBAO_API_KEY` 或 `DOUBAO_SEARCH_API_KEY` |
-| Tavily | `tavily:basic`, `tavily:advanced`, `tavily:fast`, `tavily:ultra-fast` | `TAVILY_API_KEY` |
-| Exa | `exa:auto`, `exa:keyword`, `exa:neural` | `EXA_API_KEY` |
-| Serper | `serper:google` | `SERPER_API_KEY` |
-| DeepSeek | `deepseek:web` | `DEEPSEEK_API_KEY` |
-| Zhipu（智谱） | `zhipu:web` | `ZHIPU_API_KEY` |
-| Bocha（博查） | `bocha:web` | `BOCHA_API_KEY` |
-| Alibaba（阿里云） | `alibaba:web` | `DASHSCOPE_API_KEY`；必须显式配置工作空间 `baseUrl` |
-| AnySearch | `anysearch:web` | `ANYSEARCH_API_KEY`（可选，未配置时使用匿名额度） |
-| TinyFish | `tinyfish:web` | `TINYFISH_API_KEY` |
+## 设计原则
 
-切换 Provider 只需更换 `provider`：
+![SearchSuite 架构图](docs/architecture.svg)
 
-```ts
-const response = await client.search({
-  provider: 'exa',
-  query: 'Recent advances in AI agent search',
-})
+- **尊重 Provider 原生能力与类型安全。** 保留服务专属参数，统一公共结果，但不假设所有引擎的能力完全相同。
+- **保持轻量。** SDK 使用原生 `fetch`、`AbortSignal` 和 ESM，零运行时依赖；Commander 仅存在于独立 CLI 包中。
+- **显式、无状态。** 无隐藏重试、服务探测、健康状态跟踪、缓存、结果重排或多 Key 路由。主备切换是单 Provider 客户端之上的可选功能。
+- **独立于框架。** 自由集成到 Agent、应用和工作流，不绑定任何 Agent 框架。
+
+[系统架构 →](docs/architecture.md) · [技术设计 →](TECHNICAL_DESIGN.md)
+
+## 本地开发
+
+```text
+packages/
+├── sdk/       # searchsuite：Provider、客户端、Router、目录和测试
+└── cli/       # @searchsuite/cli：命令、输出、配置引导和测试
+examples/      # 私有 workspace 示例项目
+docs/          # 公开文档
+skills/        # 可复用 Agent 工作流
 ```
 
-显式 Provider 配置优先于环境变量，环境变量优先于 Provider 默认值。有关能力、
-限制、选项和标准化字段，请参阅 [Provider 指南](docs/providers.md)。
+使用 Node.js 24 和 pnpm 10.32.1，在仓库根目录执行：
 
-阿里云除 API Key 外，还必须显式设置工作空间所在区域的 origin：
-
-```ts
-const alibaba = new SearchSuite({
-  providers: { alibaba: { baseUrl: 'https://dashscope.aliyuncs.com' } },
-})
-const response = await alibaba.search({
-  provider: 'alibaba',
-  query: 'Recent AI research',
-  providerOptions: { model: 'qwen-plus' },
-})
+```sh
+pnpm install --frozen-lockfile
+pnpm check
 ```
 
-请使用与工作空间匹配的区域 origin。阿里云返回模型生成的回答和搜索来源，可能同时
-产生模型/token 和搜索费用。`maxResults` 只在本地裁剪返回的来源。Tavily、Exa、
-DeepSeek、智谱和 TinyFish 也支持网页内容获取。
+构建两个包，直接体验本地 CLI，无需发布或从 npm 安装：
 
-## 文档
+```sh
+pnpm build
+node packages/cli/dist/cli.js --help
+```
 
-- [入门指南](docs/getting-started.md)
-- [Provider 和能力矩阵](docs/providers.md)
-- [顺序故障切换](docs/routing.md)
-- [API 参考](docs/api-reference.md)
-- [开发与发布检查](docs/development.md)
-- [架构](docs/architecture.md)
-- [路线图](docs/roadmap.md)
+默认检查包含严格 TypeScript 检查、Lint、离线单元与契约测试、实际 npm 安装包验证。真实 API 测试独立运行，并按凭据启用。
 
-## 贡献与安全
+[开发与发布指南 →](docs/development.md) · [示例代码 →](examples/README.md) · [路线图 →](docs/roadmap.md)
 
-开发和评审规范见 [CONTRIBUTING.md](CONTRIBUTING.md)，问题反馈见
-[SUPPORT.md](SUPPORT.md)，安全漏洞请按 [SECURITY.md](SECURITY.md) 的私密流程报告。
-不要在 Issue 或 Pull Request 中包含 API Key、Authorization Header、`.env` 文件或
-未经脱敏的 Provider 数据。
+## 参与贡献
 
-## 许可证
+请参阅 [贡献指南](CONTRIBUTING.md)、[支持说明](SUPPORT.md) 和 [安全说明](SECURITY.md)。提交 Issue 或 Pull Request 时，请勿包含 API Key、认证头、`.env` 文件或未脱敏的 Provider 数据。
 
-SearchSuite 使用 [MIT License](LICENSE)。
+[MIT License](LICENSE)

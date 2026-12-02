@@ -59,7 +59,7 @@ producing zero upstream requests.
 There are no hidden retries, fallback requests, or composition calls.
 
 `SearchSuite.fetch()` follows the same lifecycle with a separate lazy fetch
-registry. Before provider initialization, `src/internal/fetch-normalize.ts` owns
+registry. Before provider initialization, `packages/sdk/src/internal/fetch-normalize.ts` owns
 URL parsing, HTTP(S) validation, and provider-specific URL restrictions:
 DeepSeek, Zhipu, and TinyFish reject credentials, and DeepSeek limits the serialized URL to
 8192 characters. Adapters receive the normalized URL without repeating these
@@ -71,7 +71,7 @@ capabilities remain separate.
 
 ### Client
 
-[`src/client.ts`](../src/client.ts) owns public orchestration: Provider
+[`packages/sdk/src/client.ts`](../packages/sdk/src/client.ts) owns public orchestration: Provider
 validation, internal mode resolution, deadline/caller-signal composition,
 provider acquisition, common normalization, capability policy, content URL
 validation, and latency measurement. It does not understand provider payload
@@ -79,7 +79,7 @@ formats and does not select a Provider on the caller's behalf.
 
 ### Explicit lazy registry
 
-[`src/registry.ts`](../src/registry.ts) contains an explicit factory for every
+[`packages/sdk/src/registry.ts`](../packages/sdk/src/registry.ts) contains an explicit factory for every
 built-in provider. It uses dynamic imports so an adapter is loaded on first use,
 not through directory scanning or eager imports. Initialization promises are
 cached per provider. Both registries use one private lazy initialization helper,
@@ -93,8 +93,8 @@ provider is an explicit source and documentation change.
 
 ### Provider adapters
 
-[`src/provider.ts`](../src/provider.ts) defines the internal adapter boundary.
-Each file under `src/providers/` owns only its provider's:
+[`packages/sdk/src/provider.ts`](../packages/sdk/src/provider.ts) defines the internal adapter boundary.
+Each file under `packages/sdk/src/providers/` owns only its provider's:
 
 - supported engines and capability declaration;
 - configuration and runtime option validation;
@@ -107,7 +107,7 @@ multi-key policy. Shared code remains small and functional: the HTTP boundary,
 signal combination, request normalization, safe raw handling, and result helpers.
 
 Search and fetch adapters use the same option validation loop in
-`src/internal/provider-utils.ts`. Each adapter keeps its allowlist and value
+`packages/sdk/src/internal/provider-utils.ts`. Each adapter keeps its allowlist and value
 rules beside its request mapping. Fetch validation tags errors with
 `operation: 'fetch'` and has no search engine metadata. Explicit `undefined`
 fetch options retain their optional behavior; Tavily's nullable options retain
@@ -115,14 +115,14 @@ their defaults. Invalid value messages use the shared `Provider option` wording.
 
 ### Portable types
 
-[`src/types.ts`](../src/types.ts) contains common concepts that apply across
+[`packages/sdk/src/types.ts`](../packages/sdk/src/types.ts) contains common concepts that apply across
 providers and maps each Provider to its typed search and fetch options. Features
 that cannot be expressed portably remain in provider options or safe `raw`
 instead of expanding the common schema around one vendor.
 
 ### Content retrieval seam
 
-[`WebFetchProvider`](../src/types.ts) describes a provider that retrieves one
+[`WebFetchProvider`](../packages/sdk/src/types.ts) describes a provider that retrieves one
 absolute HTTP(S) page URL and returns either HTML or text content, an HTTP
 status, and an explicit truncation flag. Its `id`, `available()`, and
 `fetch(request, signal?)` shape is compatible with dsh-web's provider contract.
@@ -132,7 +132,7 @@ TinyFish content adapters. Content fetching still requires explicit Provider sel
 
 ### Optional search routing
 
-[`SearchRouter`](../src/router.ts) sits above the single-provider client. It
+[`SearchRouter`](../packages/sdk/src/router.ts) sits above the single-provider client. It
 accepts one to eight configured routes, in priority order, using typed provider
 or engine options. Route IDs are optional and unique; omitted IDs are generated
 by position. Multiple routes enable bounded sequential failover by default.
@@ -189,12 +189,12 @@ environment loading.
 
 ## Error and cancellation boundary
 
-[`src/internal/http.ts`](../src/internal/http.ts) maps shared HTTP conditions to
+[`packages/sdk/src/internal/http.ts`](../packages/sdk/src/internal/http.ts) maps shared HTTP conditions to
 the public error hierarchy. Adapters may add a more specific mapping only when
 the provider supplies reliable semantics. Errors include structured metadata
 and a `retryable` hint, but core code does not act on that hint.
 
-[`src/internal/signal.ts`](../src/internal/signal.ts) combines the caller signal
+[`packages/sdk/src/internal/signal.ts`](../packages/sdk/src/internal/signal.ts) combines the caller signal
 and SDK timeout while retaining which source fired first. Caller cancellation
 becomes `SearchAbortedError`; the SDK deadline becomes `SearchTimeoutError`.
 Cleanup removes listeners and clears the timer after every request.
@@ -202,7 +202,7 @@ Cleanup removes listeners and clears the timer after every request.
 ## Raw data and redaction boundary
 
 Adapters choose which upstream response fragments may enter response-, result-,
-usage-, or error-level `raw`. [`src/internal/redact.ts`](../src/internal/redact.ts)
+usage-, or error-level `raw`. [`packages/sdk/src/internal/redact.ts`](../packages/sdk/src/internal/redact.ts)
 recursively converts retained values to JSON-compatible data and redacts known
 credential-shaped keys, bearer values, authorization data, and query secrets.
 

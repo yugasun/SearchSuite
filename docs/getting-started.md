@@ -1,13 +1,30 @@
 # Getting started
 
-SearchSuite requires Node.js 24 or newer and an ESM application. It does not
-provide CommonJS or `require()` exports.
+SearchSuite requires Node.js 24 or newer. SDK consumers use ESM; it does not
+provide CommonJS or `require()` exports. The CLI runs without an application.
 
 ## Installation
 
 ```sh
 npm install searchsuite
 ```
+
+To run a search from the terminal without writing SDK code, discover providers
+and open an official API key setup page if needed:
+
+```sh
+npx @searchsuite/cli providers --format text
+npx @searchsuite/cli auth tavily --open --format text
+```
+
+Configure a provider credential as described below and use:
+
+```sh
+npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5
+```
+
+Without `--provider` or a configured default, the CLI selects the first eligible keyed search provider in the catalog order.
+See the [CLI guide](cli.md) for selection, backups, fetch, and output formats.
 
 ## Configure a provider
 
@@ -20,6 +37,10 @@ SearchSuite resolves credentials when a provider is first used:
 | Tavily | `TAVILY_API_KEY` |
 | Exa | `EXA_API_KEY` |
 | Serper | `SERPER_API_KEY` |
+| DeepSeek | `DEEPSEEK_API_KEY` |
+| Zhipu | `ZHIPU_API_KEY` |
+| Bocha | `BOCHA_API_KEY` |
+| Alibaba | `DASHSCOPE_API_KEY` (also requires an explicit workspace `baseUrl`) |
 | AnySearch | `ANYSEARCH_API_KEY` (optional) |
 | TinyFish | `TINYFISH_API_KEY` |
 
@@ -53,7 +74,10 @@ details.
 
 For a first search without an API key, use
 `new SearchSuite().search({ provider: 'anysearch', query: 'Node.js ESM' })`.
-AnySearch applies its daily anonymous quota when no key is set.
+AnySearch applies its daily anonymous quota when no key is set. In the CLI,
+use `--provider anysearch` explicitly for anonymous search; it is not inferred.
+For Alibaba, the CLI takes the workspace origin from
+`SEARCHSUITE_ALIBABA_BASE_URL`; the SDK requires explicit `providers.alibaba.baseUrl`.
 
 ## Optional ordered search failover
 
@@ -98,14 +122,20 @@ Create `.env` in your application project:
 TAVILY_API_KEY=your-api-key
 ```
 
-Node.js 24 can load it without adding a dependency:
+The CLI automatically reads the current directory's `.env` file. Run:
+
+```sh
+npx @searchsuite/cli search Node.js documentation --max-results 5
+```
+
+For SDK applications, Node.js 24 can load it without adding a dependency:
 
 ```sh
 node --env-file=.env app.mjs
 ```
 
-SearchSuite reads provider environment variables from `process.env`, but it does
-**not** find or load `.env` files itself. Keep `.env` ignored by Git.
+The SDK itself reads provider environment variables from `process.env` and
+does **not** automatically find or load `.env` files. Keep `.env` ignored by Git.
 
 ## Run the first search
 

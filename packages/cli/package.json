@@ -1,0 +1,57 @@
+{
+  "name": "@searchsuite/cli",
+  "version": "0.0.0",
+  "description": "Command-line interface for SearchSuite: search, ordered backups and page-content fetch across eleven providers.",
+  "keywords": [
+    "searchsuite",
+    "search",
+    "web-search",
+    "cli",
+    "ai-agent",
+    "content-fetch"
+  ],
+  "homepage": "https://searchsuite.vercel.app",
+  "bugs": {
+    "url": "https://github.com/yugasun/SearchSuite/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yugasun/SearchSuite.git",
+    "directory": "packages/cli"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "searchsuite": "./dist/cli.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist/**/*.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:pack": "node test/pack/verify.mjs",
+    "pack:check": "pnpm build && pnpm exec publint && pnpm test:pack",
+    "check": "pnpm typecheck && pnpm test && pnpm pack:check"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "searchsuite": "workspace:^"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "publint": "^0.3.0",
+    "tsdown": "^0.22.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.4"
+  }
+}

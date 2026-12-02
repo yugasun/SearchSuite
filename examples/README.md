@@ -4,14 +4,14 @@
 
 ## 准备环境
 
-examples 通过目录依赖使用仓库根目录的 SearchSuite，不需要从 npm 安装已发布版本。
-先在仓库根目录构建 SDK，再安装 examples 的开发依赖：
+examples 通过 `workspace:*` 使用 `packages/sdk` 的 SearchSuite，不需要从 npm 安装已发布版本。
+在仓库根目录安装 workspace 依赖并构建 SDK：
 
 ```sh
 cd ..
-pnpm build
-cd examples
 pnpm install
+pnpm --filter searchsuite build
+cd examples
 ```
 
 运行时只有本地的 `searchsuite` 是必需依赖；TypeScript 和 `@types/node` 仅用于
