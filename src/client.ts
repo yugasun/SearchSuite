@@ -1,4 +1,4 @@
-import { performance } from 'node:perf_hooks'
+import { AsyncLocalStorage } from 'node:async_hooks'
 import type { ProviderCapabilities } from './capabilities.js'
 import {
   ConfigurationError,
@@ -11,6 +11,7 @@ import { resolveProviderEngine } from './internal/engine.js'
 import { normalizeFetchRequest } from './internal/fetch-normalize.js'
 import { normalizeSearchRequest } from './internal/normalize.js'
 import { combineSignals } from './internal/signal.js'
+import { clientTimeout, routedSearch } from './internal/router-execution.js'
 import { createFetchProviderRegistry, createProviderRegistry, type FetchProviderRegistry, type ProviderRegistry } from './registry.js'
 import type { SearchProvider } from './provider.js'
 import { emitWarning } from './warnings.js'
@@ -90,6 +91,11 @@ export class SearchSuite {
   private readonly unsupportedParamMode: UnsupportedParamMode
   private readonly onWarning: SearchSuiteOptions['onWarning']
   private readonly fetcher: typeof globalThis.fetch
+  private readonly routeRequestObserver = new AsyncLocalStorage<() => void>()
+  private readonly observedFetch: typeof globalThis.fetch = (...args) => {
+    this.routeRequestObserver.getStore()?.()
+    return this.fetcher(...args)
+  }
   private readonly providers: SearchSuiteOptions['providers']
   private readonly registry: ProviderRegistry
   private readonly fetchRegistry: FetchProviderRegistry
@@ -115,7 +121,23 @@ export class SearchSuite {
   async search<P extends ProviderId>(request: ProviderSearchRequest<P>): Promise<SearchResponseFor<P>>
   async search<E extends SearchEngine>(request: SearchRequest<E>): Promise<SearchResponse<E>>
   async search(request: ProviderSearchRequest | SearchRequest): Promise<SearchResponse> {
+    return this.executeSearch(request)
+  }
+
+  /** @internal */
+  [clientTimeout](): number { return this.timeoutMs }
+
+  /** @internal */
+  async [routedSearch](request: SearchRequest, onRequest: () => void): Promise<SearchResponse> {
+    return this.routeRequestObserver.run(onRequest, () => this.executeSearch(request, 'strict'))
+  }
+
+  private async executeSearch(request: ProviderSearchRequest | SearchRequest, capabilityMode = this.unsupportedParamMode): Promise<SearchResponse> {
     const started = performance.now()
+    const timeoutMs = request.timeoutMs === undefined ? this.timeoutMs : request.timeoutMs
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+      throw new ConfigurationError('timeoutMs must be a positive finite number')
+    }
     const resolved = 'provider' in request
       ? resolveProviderEngine(request.provider, request.providerOptions)
       : parseEngine(request.engine)
@@ -126,12 +148,12 @@ export class SearchSuite {
         ? { providerOptions: 'providerOptions' in resolved ? resolved.providerOptions : undefined }
         : {}),
     } as SearchRequest<SearchEngine>
-    const combined = combineSignals(this.timeoutMs, request.signal)
+    const combined = combineSignals(timeoutMs, request.signal)
 
     try {
       combined.throwIfAborted()
       const provider = await this.registry.get(resolved.provider, {
-        fetch: this.fetcher,
+        fetch: this.observedFetch,
         timeoutMs: this.timeoutMs,
         config: this.providers ?? {},
       })
@@ -144,12 +166,12 @@ export class SearchSuite {
       const effective = applyCapabilityPolicy(
         normalized,
         provider,
-        this.unsupportedParamMode,
+        capabilityMode,
         this.onWarning,
       )
       const response = await provider.search(effective, {
-        fetch: this.fetcher,
-        timeoutMs: this.timeoutMs,
+        fetch: this.observedFetch,
+        timeoutMs,
         config: this.providers ?? {},
         signal: combined.signal,
         abortSource: combined.source,
@@ -165,14 +187,9 @@ export class SearchSuite {
         latencyMs: Math.max(0, Math.round(performance.now() - started)),
       }
     } catch (error) {
-      if (combined.source() !== undefined && !isSearchSuiteError(error)) {
-        throw new ProviderUnavailableError('Search provider request failed', {
-          provider: resolved.provider,
-          engine: resolved.full,
-          retryable: true,
-          cause: error,
-        })
-      }
+      const source = combined.source()
+      if (isSearchSuiteError(error) && ((source === 'caller' && error.code === 'SEARCH_ABORTED') || (source === 'timeout' && error.code === 'SEARCH_TIMEOUT'))) throw error
+      combined.throwIfAborted()
       throw error
     } finally {
       combined.cleanup()

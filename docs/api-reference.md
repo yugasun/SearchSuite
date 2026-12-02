@@ -24,7 +24,7 @@ The constructor accepts [`SearchSuiteOptions`](../src/types.ts):
 | Option | Default | Purpose |
 | --- | --- | --- |
 | `providers` | `{}` | Explicit API keys, base URLs, and supported provider configuration. Explicit values override environment variables, which override provider defaults. |
-| `timeoutMs` | `30_000` | End-to-end SDK deadline in milliseconds. It must be a positive finite number. |
+| `timeoutMs` | `30_000` | Default end-to-end SDK deadline in milliseconds. Positive finite number; search requests may override it per call. |
 | `unsupportedParamMode` | `'warn'` | Controls unsupported common search parameters: `'strict'`, `'warn'`, or `'ignore'`. |
 | `onWarning` | none | Receives structured `SearchWarning` objects. |
 | `fetch` | `globalThis.fetch` | Injects a Fetch-compatible implementation for tests, proxies, or controlled runtimes. |
@@ -65,6 +65,10 @@ request still uses `provider: 'tavily'`.
 - `providerOptions`: Provider-specific typed options such as `searchDepth` or
   `searchType`.
 - `signal`: an optional caller-owned `AbortSignal`.
+- `timeoutMs`: optional positive finite milliseconds, overriding the client's
+  deadline for this search only. Supported on both `ProviderSearchRequest`
+  (`provider`) and `SearchRequest` (`engine`); invalid values throw
+  `ConfigurationError`. Omitting it uses the client timeout.
 
 Before an adapter runs, SearchSuite trims the query and rejects a blank value.
 `maxResults` must be a positive safe integer. Domains are trimmed, reduced to
@@ -111,7 +115,57 @@ The response contains `provider`, the requested URL, `statusCode`, text or HTML
 
 Fetch uses the same configured timeout, caller cancellation, injected fetch,
 safe `raw` handling, and shared Provider error mapping as search. SearchSuite
-does not select a Provider, retry, or fail over automatically.
+does not select a Provider, retry, or fail over automatically. `SearchRouter` is
+an explicit, opt-in selection layer for search only.
+
+## `SearchRouter`
+
+```ts
+const router = new SearchRouter({
+  client,
+  routes: [
+    { provider: 'tavily' },
+    { provider: 'tinyfish' },
+  ],
+})
+const response = await router.search({ query: 'academic papers' })
+```
+
+| Export | Purpose |
+| --- | --- |
+| `SearchRouterOptions` | Existing `SearchSuite` client, ordered `SearchRoute[]` (1–8 routes), and optional `execution: SearchExecutionOptions`. |
+| `SearchRoute` | One typed `provider` or `engine` with corresponding optional `providerOptions`; optional unique `id`, generated as `route-1`, etc. if omitted. |
+| `RoutedSearchRequest` | Common search fields including `signal` and `timeoutMs`; no engine/provider/providerOptions. |
+| `SearchRouteDecision` | `routeId`, `provider`, `engine`, `attempts`, and `requestCount`. |
+| `SearchExecutionOptions` | `maxAttempts?: number` (integer 1–8, default number of routes), `perAttemptTimeoutMs?: number` (positive finite), `failoverOnQuota?: boolean` (default true). |
+| `RouteAttempt` | `routeId`, `provider`, `engine`, `latencyMs`, `outcome: 'success' \| 'error'`, `requestCount`, optional `errorCode: SearchErrorCode`. |
+| `RoutedSearchResponse` | Normalized `SearchResponse` plus required `routing: SearchRouteDecision`. |
+
+`search(request)` attempts routes in configured order, once per unique route ID,
+up to `maxAttempts` or the available routes. Multiple routes enable sequential
+failover by default; set `maxAttempts: 1` to disable backup attempts. Success,
+including empty results, stops execution. Only rate limits, retryable unavailable
+errors, timeouts, and quota exhaustion (unless `failoverOnQuota: false`) permit
+failover. Authentication, invalid input/configuration, unsupported capabilities,
+and caller cancellation stop execution.
+
+Routed searches always use strict capability validation, independent of the
+client's configured capability policy. Unsupported capabilities stop before an
+upstream request is made for that attempt.
+
+The total budget is `request.timeoutMs ?? client timeout`. Each attempt gets
+remaining total time divided by remaining allowed attempts by default; an
+explicit `perAttemptTimeoutMs` caps an attempt at the smaller of that value and
+remaining total time. With a 30-second budget and two routes, the primary gets
+up to 15 seconds and the backup receives whatever time remains. Total expiry
+raises `SearchTimeoutError`; caller cancellation raises `SearchAbortedError`.
+In-flight cancellation is cooperative; attempts never overlap.
+
+Every routed response and delegated SDK error carries the routing trace, with
+actual fetch counts per attempt and in aggregate (validation before fetch counts
+as zero). On success it names the successful route; on failure it names the
+terminating route. Errors before route selection may lack metadata. See the
+[ordered failover guide](routing.md) for details.
 
 ## `WebFetchProvider`
 
@@ -177,11 +231,14 @@ a `PROVIDER_LIMIT` warning; the response retains the common normalized value.
 - `PROVIDER_LIMIT`: an otherwise valid request was clamped or truncated to an
   upstream limit.
 
-`unsupportedParamMode` applies only to unsupported common parameters:
+`unsupportedParamMode` applies only to unsupported common parameters in direct
+client calls:
 
 - `'strict'` throws `UnsupportedCapabilityError`.
 - `'warn'` calls `onWarning` and removes the unsupported parameter.
 - `'ignore'` removes the unsupported parameter silently.
+
+Routed searches always enforce the strict policy.
 
 Provider-limit warnings are independent of this mode and are still delivered to
 `onWarning`. The current common capability policy covers `includeDomains`,
@@ -193,14 +250,17 @@ All exported error classes are defined in [`src/errors.ts`](../src/errors.ts).
 Each instance has a stable `code`, a redacted `message`, `retryable`, and optional
 `provider`, `engine`, `statusCode`, and safe `raw` metadata. `toJSON()` returns
 the serializable public metadata and excludes the non-enumerable `cause`.
+Routed SDK errors carry `routing` attempt metadata when a route was selected;
+`toJSON()` includes its safe trace. Core errors are unchanged.
 
 | Export | Stable code | Notes |
 | --- | --- | --- |
 | `SearchSuiteError` | `SEARCH_SUITE_ERROR` is the reserved generic code | Base SDK error; built-in subclasses assign the specific codes below. |
 | `ConfigurationError` | `CONFIGURATION_ERROR` | Invalid SDK/provider configuration or missing credentials. |
 | `InvalidEngineError` | `INVALID_ENGINE` | Invalid engine syntax, provider, or engine name. |
-| `UnsupportedCapabilityError` | `UNSUPPORTED_CAPABILITY` | Unsupported common parameter in strict mode. |
+| `UnsupportedCapabilityError` | `UNSUPPORTED_CAPABILITY` | Unsupported common parameter in strict mode (always used by routed search). |
 | `SearchAbortedError` | `SEARCH_ABORTED` | Cancellation initiated by the caller; not retryable. |
+| `SearchRoutingError` | `SEARCH_ROUTING_ERROR` | Invalid routed search input; not retryable. |
 | `ProviderError` | No independent code | Base class; a subclass or direct constructor supplies one of the provider error codes below. |
 | `AuthenticationError` | `AUTHENTICATION_ERROR` | Authentication or authorization failure; not retryable. |
 | `RateLimitError` | `RATE_LIMIT_ERROR` | Provider rate limit; marked retryable. |
@@ -226,8 +286,8 @@ The shared HTTP boundary currently maps:
 For AnySearch and TinyFish HTTP 402, the SDK discards the upstream body to avoid
 preserving potential credentials.
 
-The `retryable` flag is metadata only. SearchSuite v0.1 does not retry, route,
-or fall back automatically.
+The `retryable` flag is metadata only for direct core calls; the optional
+`SearchRouter` uses it for unavailable errors when deciding whether to fail over.
 
 ## Cancellation and timeout
 
@@ -261,5 +321,6 @@ may contain user queries, source content, or new secret field names, so review
 `raw` before logging or forwarding it. An injected `fetch` implementation must
 honor the supplied `AbortSignal` and return standard `Response` objects.
 
-SearchSuite v0.1 deliberately has no automatic retry, fallback, provider router,
-result fusion, caching, `asearch`, or lifecycle method.
+Core search and fetch calls do not retry or switch providers. The optional
+`SearchRouter` enables sequential failover and tracing through configured routes.
+Result fusion, caching, `asearch`, and lifecycle methods are not implemented.

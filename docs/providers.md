@@ -3,7 +3,12 @@
 SearchSuite implements eleven thin search Provider adapters and five content
 Provider adapters. Select a Provider by name. The operation (`search()` or
 `fetch()`) determines the upstream request mapping. Provider-specific modes use
-semantic `providerOptions`.
+semantic `providerOptions`. The optional [SearchRouter](routing.md) selects
+configured providers or engines in priority order, with bounded sequential
+failover on eligible failures by default. Every routed attempt uses strict
+capability validation regardless of client mode; authentication, configuration,
+and unsupported capability errors stop execution. Routing does not change this
+matrix or preflight provider health.
 
 ## Quick reference
 
@@ -496,7 +501,11 @@ All adapters return the same `SearchResponse` contract:
 - `answer` is present only when the provider explicitly returns one through the
   mappings documented above; snippets are never fused into an answer.
 
-SearchSuite v0.1 does not route between providers, retry requests, fall back to a
-second provider, or merge results. See the [API reference](api-reference.md) for
-the full common contract and [Getting started](getting-started.md) for local and
-live-test setup.
+Core calls do not switch providers, retry, or merge results. Explicit router
+execution may try distinct routes, including routes using the same provider;
+each route ID is attempted once. Attempts count actual fetch calls (validation
+failures count zero), with aggregate counts in `routing.requestCount`.
+Selection policies and health/cost/latency/quality routing are not implemented.
+See the [routing guide](routing.md) for failure eligibility, deadline, and error
+trace semantics, the [API reference](api-reference.md) for the common contract,
+and [Getting started](getting-started.md) for local and live-test setup.

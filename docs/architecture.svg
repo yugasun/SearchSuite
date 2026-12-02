@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 664" role="img" aria-labelledby="title description" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-labelledby="title description" fill="none">
   <title id="title">One API. Your choice of search provider.</title>
-  <desc id="description">An application calls SearchSuite, which explicitly loads the selected provider adapter and makes at most one upstream request. Curved branches illustrate all eleven search providers: Baidu, Doubao, Tavily, Exa, Serper, DeepSeek, Zhipu, Bocha, Alibaba, AnySearch, and TinyFish. Animated highlights illustrate alternative paths, not parallel requests. Normalized results return to the application. Motion is disabled when reduced motion is preferred.</desc>
+  <desc id="description">An application calls SearchSuite, which explicitly loads the selected provider adapter and makes at most one upstream request. A single request route leads to a selected adapter (Tavily in this example). The available choices are: Baidu, Doubao, Tavily, Exa, Serper, DeepSeek, Zhipu, Bocha, Alibaba, AnySearch, and TinyFish. Five providers also support page content fetching. Animated highlights trace only the selected request path, not parallel requests. Normalized results return to the application. Motion is disabled when reduced motion is preferred.</desc>
   <!-- Provider artwork: LobeHub Icons 1.102.0, https://github.com/lobehub/lobe-icons (MIT).
        Serper artwork: https://serper.dev/safari-pinned-tab.svg.
        AnySearch mark redrawn from https://www.anysearch.com/favicon-light.ico.
@@ -12,18 +12,17 @@
        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   -->
   <style>
-    :root { color-scheme: light dark; --fg: #20251f; --muted: #73796b; --border: #d1d4c6; --surface: #fafbf6; --accent: #819b3e; --halo: #e8edda; }
-    text { font-family: 'Manrope', system-ui, sans-serif; fill: var(--fg); }
-    .micro { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 1.3px; fill: var(--muted); }
-    .label { font-size: 14px; font-weight: 600; }
-    .detail { font-size: 12px; fill: var(--muted); }
-    .wire { stroke: var(--border); stroke-width: 1.3; }
-    .flow { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 4 100; stroke-dashoffset: 4; opacity: 0; animation: route 33s linear infinite; animation-delay: var(--delay); }
-    .request { animation: request 3s linear infinite; opacity: 1; }
-    @keyframes route { 0% { stroke-dashoffset: 4; opacity: 0; } 1% { opacity: 1; } 7% { stroke-dashoffset: -100; opacity: 1; } 8%, 100% { stroke-dashoffset: -100; opacity: 0; } }
-    @keyframes request { 0% { stroke-dashoffset: 4; } 80%, 100% { stroke-dashoffset: -100; } }
-    @media (prefers-color-scheme: dark) { :root { --fg: #e6eadc; --muted: #adb6a0; --border: #48523e; --surface: #262d22; --accent: #c5e777; --halo: #303b24; } }
-    @media (prefers-reduced-motion: reduce) { .flow { animation: none; opacity: 0; } }
+    :root { color-scheme: light dark; --fg:#20251f; --muted:#565e50; --surface:#fafbf6; --panel:#e9eae1; --stroke:#bdc5b0; --accent:#6c822a; --selected:#d5f06a; --selected-ink:#20251f; }
+    text { font-family: system-ui, sans-serif; fill:var(--fg); }
+    .title { font-size:20px; font-weight:700; letter-spacing:-.45px; }
+    .label { font-size:16px; font-weight:650; }
+    .detail { font-size:14px; fill:var(--muted); }
+    .selected-text { fill:var(--selected-ink); }
+    .wire { stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .flow { stroke:var(--accent); stroke-width:4; stroke-linecap:round; stroke-dasharray:8 100; stroke-dashoffset:8; opacity:0; animation:travel 8s linear infinite; animation-delay:var(--delay,0s); }
+    @keyframes travel { 0%{opacity:0;stroke-dashoffset:8} 3%{opacity:1} 21%{opacity:1;stroke-dashoffset:-100} 24%,100%{opacity:0;stroke-dashoffset:-100} }
+    @media (prefers-color-scheme:dark) { :root { --fg:#eef1e7; --muted:#b7c0ad; --surface:#252d22; --panel:#323b2c; --stroke:#56624d; --accent:#c5e777; } }
+    @media (prefers-reduced-motion:reduce) { .flow { animation:none; opacity:0; } }
   </style>
   <defs>
     <symbol id="icon-baidu-color" viewBox="0 0 24 24"><path d="M8.859 11.735c1.017-1.71 4.059-3.083 6.202.286 1.579 2.284 4.284 4.397 4.284 4.397s2.027 1.601.73 4.684c-1.24 2.956-5.64 1.607-6.005 1.49l-.024-.009s-1.746-.568-3.776-.112c-2.026.458-3.773.286-3.773.286l-.045-.001c-.328-.01-2.38-.187-3.001-2.968-.675-3.028 2.365-4.687 2.592-4.968.226-.288 1.802-1.37 2.816-3.085zm.986 1.738v2.032h-1.64s-1.64.138-2.213 2.014c-.2 1.252.177 1.99.242 2.148.067.157.596 1.073 1.927 1.342h3.078v-7.514l-1.394-.022zm3.588 2.191l-1.44.024v3.956s.064.985 1.44 1.344h3.541v-5.3h-1.528v3.979h-1.46s-.466-.068-.553-.447v-3.556zM9.82 16.715v3.06H8.58s-.863-.045-1.126-1.049c-.136-.445.02-.959.088-1.16.063-.203.353-.671.951-.85H9.82zm9.525-9.036c2.086 0 2.646 2.06 2.646 2.742 0 .688.284 3.597-2.309 3.655-2.595.057-2.704-1.77-2.704-3.08 0-1.374.277-3.317 2.367-3.317zM4.24 6.08c1.523-.135 2.645 1.55 2.762 2.513.07.625.393 3.486-1.975 4-2.364.515-3.244-2.249-2.984-3.544 0 0 .28-2.797 2.197-2.969zm8.847-1.483c.14-1.31 1.69-3.316 2.931-3.028 1.236.285 2.367 1.944 2.137 3.37-.224 1.428-1.345 3.313-3.095 3.082-1.748-.226-2.143-1.823-1.973-3.424zM9.425 1c1.307 0 2.364 1.519 2.364 3.398 0 1.879-1.057 3.4-2.364 3.4s-2.367-1.521-2.367-3.4C7.058 2.518 8.118 1 9.425 1z" fill="#2932E1" fill-rule="nonzero"></path></symbol>
@@ -115,118 +114,119 @@ fill="#000000" stroke="none">
       <path d="M146.41 123.319C146.41 123.319 146.526 140.437 160.07 139.11C180.473 137.105 200.362 98.6729 163.005 119.095C153.104 124.51 146.42 123.319 146.42 123.319H146.41Z" fill="black" />
       <path d="M146.41 123.319C146.41 123.319 146.526 140.437 160.07 139.11C180.473 137.105 200.362 98.6729 163.005 119.095C153.104 124.51 146.42 123.319 146.42 123.319H146.41Z" fill="black" fill-opacity="0.2" />
     </symbol>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="var(--accent)" /></marker>
   </defs>
-  <text class="micro" x="44" y="40">YOUR APPLICATION</text>
-  <text class="micro" x="288" y="40">ONE INTERFACE</text>
-  <text class="micro" x="744" y="40">YOUR PROVIDERS</text>
-  <!-- Each branch is a possible explicit provider choice; only one highlight runs at a time. -->
-  <g class="wire">
-    <path d="M142 332 H294" />
-    <path d="M406 332 C510 332 488 62 596 62" />
-    <path d="M406 332 C510 332 565 116 673 116" />
-    <path d="M406 332 C510 332 625 170 733 170" />
-    <path d="M406 332 C510 332 670 224 778 224" />
-    <path d="M406 332 C510 332 698 278 806 278" />
-    <path d="M406 332 C510 332 708 332 816 332" />
-    <path d="M406 332 C510 332 698 386 806 386" />
-    <path d="M406 332 C510 332 670 440 778 440" />
-    <path d="M406 332 C510 332 625 494 733 494" />
-    <path d="M406 332 C510 332 565 548 673 548" />
-    <path d="M406 332 C510 332 488 602 596 602" />
+  <!-- A single request and a single response. The catalog below is not a fan-out. -->
+  <g transform="translate(24 38)">
+    <rect width="212" height="166" rx="14" fill="var(--panel)" />
+    <g transform="translate(18 18)" stroke="var(--fg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l9 9-9 9m16 0h13" /></g>
+    <text class="title" x="18" y="72">Your app</text>
+    <text class="detail" x="18" y="101">search() / fetch()</text>
+    <text class="detail" x="18" y="124">Explicit provider choice</text>
   </g>
-  <path class="flow request" d="M142 332 H294" pathLength="100" />
-  <path class="flow" style="--delay: 0s" d="M406 332 C510 332 488 62 596 62" pathLength="100" />
-  <path class="flow" style="--delay: 3s" d="M406 332 C510 332 565 116 673 116" pathLength="100" />
-  <path class="flow" style="--delay: 6s" d="M406 332 C510 332 625 170 733 170" pathLength="100" />
-  <path class="flow" style="--delay: 9s" d="M406 332 C510 332 670 224 778 224" pathLength="100" />
-  <path class="flow" style="--delay: 12s" d="M406 332 C510 332 698 278 806 278" pathLength="100" />
-  <path class="flow" style="--delay: 15s" d="M406 332 C510 332 708 332 816 332" pathLength="100" />
-  <path class="flow" style="--delay: 18s" d="M406 332 C510 332 698 386 806 386" pathLength="100" />
-  <path class="flow" style="--delay: 21s" d="M406 332 C510 332 670 440 778 440" pathLength="100" />
-  <path class="flow" style="--delay: 24s" d="M406 332 C510 332 625 494 733 494" pathLength="100" />
-  <path class="flow" style="--delay: 27s" d="M406 332 C510 332 565 548 673 548" pathLength="100" />
-  <path class="flow" style="--delay: 30s" d="M406 332 C510 332 488 602 596 602" pathLength="100" />
-  <g transform="translate(70 296)">
-    <rect width="72" height="72" rx="20" fill="var(--surface)" stroke="var(--border)" />
-    <path d="m23 25 11 11-11 11m18 0h12" stroke="var(--fg)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path class="wire" d="M236 93H325" marker-end="url(#arrow)" />
+  <path class="flow" d="M236 93H320" pathLength="100" />
+  <text class="detail" x="280" y="79" text-anchor="middle">Call</text>
+  <path class="wire" d="M325 151H236" marker-end="url(#arrow)" />
+  <path class="flow" style="--delay:6s" d="M325 151H241" pathLength="100" />
+  <text class="detail" x="280" y="174" text-anchor="middle">Result</text>
+  <g transform="translate(325 24)">
+    <rect width="286" height="194" rx="14" fill="#20251f" />
+    <path d="M18 18h35v5h-35zm0 10h26v5h-26zm0 10h18v5h-18z" fill="#d5f06a" />
+    <text x="66" y="39" font-size="23" font-weight="700" style="fill:#f6f8ef">SearchSuite</text>
+    <text x="18" y="69" font-size="14" style="fill:#cbd5bf">Validate typed request</text>
+    <rect x="18" y="82" width="250" height="57" rx="8" fill="#d5f06a" />
+    <text class="label selected-text" x="30" y="105">Lazy registry</text>
+    <text class="detail selected-text" x="30" y="125">Load selected adapter</text>
+    <text x="18" y="167" font-size="14" style="fill:#cbd5bf">Normalize response</text>
   </g>
-  <text x="106" y="397" text-anchor="middle" class="label">Your app</text>
-  <text x="106" y="419" text-anchor="middle" class="detail">search() / fetch()</text>
-  <rect x="274" y="256" width="152" height="152" rx="49" stroke="var(--halo)" />
-  <rect x="284" y="266" width="132" height="132" rx="40" stroke="var(--border)" stroke-dasharray="2 6" />
-  <rect x="294" y="276" width="112" height="112" rx="30" fill="#20251f" />
-  <path d="M322 310h56v6h-56zm0 19h42v6h-42zm0 19h30v6h-30z" fill="#d5f06a" />
-  <text x="350" y="436" text-anchor="middle" font-size="20" font-weight="700" letter-spacing="-.7">SearchSuite</text>
-  <text x="350" y="460" text-anchor="middle" class="detail">Client · lazy registry · adapter</text>
-  <text x="350" y="481" text-anchor="middle" class="detail">Validate. Request. Normalize.</text>
-  <g data-provider="Baidu" transform="translate(618 62)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-baidu-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Baidu</text>
+  <path class="wire" d="M611 93H716" marker-end="url(#arrow)" />
+  <path class="flow" style="--delay:2s" d="M611 93H711" pathLength="100" />
+  <text class="detail" x="663" y="79" text-anchor="middle">HTTP</text>
+  <path class="wire" d="M716 151H611" marker-end="url(#arrow)" />
+  <path class="flow" style="--delay:4s" d="M716 151H616" pathLength="100" />
+  <text class="detail" x="663" y="174" text-anchor="middle">Body</text>
+  <g transform="translate(716 38)">
+    <rect width="260" height="166" rx="14" fill="var(--selected)" />
+    <rect x="18" y="17" width="42" height="42" rx="8" fill="#fff" />
+    <use href="#icon-tavily-color" x="26" y="25" width="26" height="26" />
+    <text class="title selected-text" x="18" y="91">Tavily</text>
+    <text class="detail selected-text" x="18" y="117">Selected provider</text>
+    <text class="detail selected-text" x="18" y="140">Search + fetch</text>
   </g>
-  <g data-provider="Doubao" transform="translate(695 116)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-doubao-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Doubao</text>
+  <rect x="24" y="240" width="952" height="194" rx="14" fill="var(--panel)" />
+  <text class="title" x="42" y="268">Available adapters</text>
+  <text class="detail" x="958" y="268" text-anchor="end">11 search · 5 content</text>
+  <g data-provider="Baidu" transform="translate(42 280)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-baidu-color" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">Baidu</text>
   </g>
-  <g data-provider="Tavily" transform="translate(755 170)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-tavily-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Tavily</text>
+  <g data-provider="Doubao" transform="translate(273 280)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-doubao-color" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">Doubao</text>
   </g>
-  <g data-provider="Exa" transform="translate(800 224)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-exa-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Exa</text>
+  <g data-provider="Tavily" transform="translate(504 280)">
+    <rect width="222" height="40" rx="8" fill="var(--selected)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-tavily-color" x="13" y="11" width="18" height="18" />
+    <text class="label selected-text" x="44" y="25">Tavily</text>
+    <text class="detail selected-text" x="210" y="25" text-anchor="end">+ fetch</text>
   </g>
-  <g data-provider="Serper" transform="translate(828 278)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-serper" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Serper</text>
+  <g data-provider="Exa" transform="translate(735 280)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-exa-color" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">Exa</text>
+    <text class="detail" x="210" y="25" text-anchor="end">+ fetch</text>
   </g>
-  <g data-provider="DeepSeek" transform="translate(838 332)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-deepseek-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">DeepSeek</text>
+  <g data-provider="Serper" transform="translate(42 326)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-serper" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">Serper</text>
   </g>
-  <g data-provider="Zhipu" transform="translate(828 386)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-zhipu-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Zhipu</text>
+  <g data-provider="DeepSeek" transform="translate(273 326)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-deepseek-color" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">DeepSeek</text>
+    <text class="detail" x="210" y="25" text-anchor="end">+ fetch</text>
   </g>
-  <g data-provider="Bocha" transform="translate(800 440)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-bocha-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Bocha</text>
+  <g data-provider="Zhipu" transform="translate(504 326)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-zhipu-color" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">Zhipu</text>
+    <text class="detail" x="210" y="25" text-anchor="end">+ fetch</text>
   </g>
-  <g data-provider="Alibaba" transform="translate(755 494)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-alibabacloud-color" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">Alibaba</text>
+  <g data-provider="Bocha" transform="translate(735 326)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-bocha-color" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">Bocha</text>
   </g>
-  <g data-provider="AnySearch" transform="translate(695 548)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-anysearch" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">AnySearch</text>
+  <g data-provider="Alibaba" transform="translate(42 372)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-alibabacloud-color" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">Alibaba</text>
   </g>
-  <g data-provider="TinyFish" transform="translate(618 602)">
-    <circle r="22" fill="var(--surface)" stroke="var(--border)" />
-    <circle r="17" fill="#fff" />
-    <use href="#icon-tinyfish" x="-12" y="-12" width="24" height="24" />
-    <text class="label" x="34" y="5">TinyFish</text>
+  <g data-provider="AnySearch" transform="translate(273 372)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-anysearch" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">AnySearch</text>
   </g>
-  <path d="M288 573 H76m0 0 5-4m-5 4 5 4" stroke="var(--accent)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" />
-  <text class="detail" x="76" y="597">Normalized response</text>
-  <circle cx="48" cy="640" r="3" fill="var(--accent)" />
-  <text class="micro" x="60" y="644">ONE SELECTED PROVIDER PER CALL · NO HIDDEN RETRIES OR FALLBACK</text>
+  <g data-provider="TinyFish" transform="translate(504 372)">
+    <rect width="222" height="40" rx="8" fill="var(--surface)" />
+    <rect x="8" y="6" width="28" height="28" rx="6" fill="#fff" />
+    <use href="#icon-tinyfish" x="13" y="11" width="18" height="18" />
+    <text class="label" x="44" y="25">TinyFish</text>
+    <text class="detail" x="210" y="25" text-anchor="end">+ fetch</text>
+  </g>
+  <text class="label" x="24" y="462">One provider per direct call. Optional ordered backup routing.</text>
 </svg>

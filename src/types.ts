@@ -158,6 +158,8 @@ export interface SearchRequest<E extends SearchEngine = SearchEngine> {
   excludeDomains?: readonly string[]
   timeRange?: 'day' | 'week' | 'month' | 'year'
   providerOptions?: ProviderOptionsFor<E>
+  /** Override the client deadline for this search in milliseconds. */
+  timeoutMs?: number
   signal?: AbortSignal
 }
 
@@ -169,6 +171,8 @@ export interface ProviderSearchRequest<P extends ProviderId = ProviderId> {
   excludeDomains?: readonly string[]
   timeRange?: 'day' | 'week' | 'month' | 'year'
   providerOptions?: SearchOptionsFor<P>
+  /** Override the client deadline for this search in milliseconds. */
+  timeoutMs?: number
   signal?: AbortSignal
 }
 

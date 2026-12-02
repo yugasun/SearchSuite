@@ -7,10 +7,10 @@ exports a framework-independent `WebFetchProvider` seam and a provider-first
 content retrieval API.
 
 The [shared architecture diagram](architecture.svg), used by the landing page
-and both READMEs, illustrates all eleven search provider choices as a horizontal map.
-On the landing page it appears immediately after the hero and stats, before
-the capability details. Moving highlights illustrate alternative request
-paths, not parallel requests. Each call still selects one provider explicitly.
+and both READMEs, traces one request and its normalized response through the
+selected adapter (Tavily in the example). A separate catalog shows all eleven
+search providers and marks the five that also fetch page content. Moving
+highlights follow the selected path only; they do not represent parallel requests.
 The self-contained SVG embeds provider marks and disables its flow animation
 for reduced-motion preferences.
 
@@ -35,7 +35,8 @@ Normalized SearchResponse
 
 1. `SearchSuite.search()` validates the selected Provider and resolves its
    semantic mode options to an internal engine.
-2. The client combines the caller's `AbortSignal` with its configured deadline.
+2. The client combines the caller's `AbortSignal` with the request's positive
+   finite `timeoutMs` override, or the configured client deadline if omitted.
 3. The explicit registry dynamically imports the selected built-in provider and
    calls its factory. Provider configuration is resolved during this first
    initialization, and the registry caches the initialization promise.
@@ -51,8 +52,8 @@ Normalized SearchResponse
 10. The client attaches the normalized query, Provider, and resolved internal
     engine and records end-to-end monotonic latency.
 
-There is at most one upstream provider request per `search()` or `fetch()` call
-in v0.1. Provider mode resolution, cancellation, provider configuration,
+There is at most one upstream provider request per core `SearchSuite.search()`
+or `SearchSuite.fetch()` call. Provider mode resolution, cancellation, provider configuration,
 common normalization, or option validation can fail before the network request,
 producing zero upstream requests.
 There are no hidden retries, fallback requests, or composition calls.
@@ -127,7 +128,40 @@ status, and an explicit truncation flag. Its `id`, `available()`, and
 `fetch(request, signal?)` shape is compatible with dsh-web's provider contract.
 Provider selection, fallback, and direct HTTP fetching remain owned by an
 integration layer. SearchSuite owns the explicit Tavily, Exa, DeepSeek, Zhipu, and
-TinyFish content adapters, but still does not perform cross-Provider routing.
+TinyFish content adapters. Content fetching still requires explicit Provider selection.
+
+### Optional search routing
+
+[`SearchRouter`](../src/router.ts) sits above the single-provider client. It
+accepts one to eight configured routes, in priority order, using typed provider
+or engine options. Route IDs are optional and unique; omitted IDs are generated
+by position. Multiple routes enable bounded sequential failover by default.
+Each unique route ID is attempted once, up to `maxAttempts` (integer 1–8,
+default number of routes). Distinct routes may share a provider or engine.
+
+Rate limits, retryable unavailable/network/5xx errors, per-attempt timeouts,
+and quota exhaustion permit failover; `failoverOnQuota: false` stops on quota.
+Authentication, invalid input/configuration, capability errors, caller abort,
+and success (including empty results) stop. All attempts use strict common
+capability validation regardless of the client's capability policy. There are
+no sleeps, same-route retries, or parallel calls.
+
+`request.timeoutMs ?? client timeout` defines the total deadline. The default
+per-attempt deadline is the remaining total budget divided by remaining allowed
+attempts; an explicit `execution.perAttemptTimeoutMs` is capped only by the
+remaining total time. Total expiry raises `SearchTimeoutError`; caller abort is
+`SearchAbortedError`. Cancellation is cooperative: adapters and injected fetch
+must honor the signal. The router awaits each attempt without racing or
+orphaning it, never overlaps attempts, and starts no further attempt after the
+total deadline or cancellation.
+
+All routed responses include `routing.attempts` (route, provider, engine,
+latency, outcome, optional error code, actual fetch count) and aggregate
+`routing.requestCount`. Validation before fetch can consume an attempt with
+zero requests. Success metadata names the successful route. Delegated SDK
+errors preserve class and context with additive `.routing` metadata unless
+total expiry requires a timeout error; errors before selection may lack it.
+See the [ordered failover guide](routing.md).
 
 ## Configuration lifecycle
 
@@ -203,12 +237,16 @@ from the SDK.
 
 ## v0.1 boundaries
 
-The following are deliberate non-goals:
+The following describe the historical v0.1 baseline. The optional
+`SearchRouter` extends this baseline with ordered sequential failover above the
+core; each delegated call preserves the adapter's single-request boundary.
 
-- automatic retry, fallback, or provider selection;
+The remaining operational and composition concerns are non-goals:
+
+- automatic retry, fallback, or hidden provider selection inside the core;
 - quota, cost, quality, or multi-key routing;
 - caching, reranking, result fusion, or federated search;
-- crawl, cross-Provider routing, or DSH-specific `web_fetch` execution;
+- crawl, cross-Provider routing inside adapters, or DSH-specific `web_fetch` execution;
 - a gateway, operational control plane, or SaaS service;
 - framework-specific plugins.
 

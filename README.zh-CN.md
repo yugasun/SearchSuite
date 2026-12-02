@@ -81,6 +81,33 @@ SearchSuite 会在 Provider 首次使用时读取环境变量，但不会自行�
 本地开发可使用 Node.js `--env-file=.env`，生产环境请使用部署平台的密钥配置。
 不要将凭据暴露到浏览器 bundle 或提交到代码仓库。
 
+## 顺序故障切换
+
+使用可选的 `SearchRouter`，按优先顺序配置主搜索 Provider 和备用 Provider：
+
+```ts
+import { SearchRouter, SearchSuite } from 'searchsuite'
+
+const router = new SearchRouter({
+  client: new SearchSuite(),
+  routes: [
+    { provider: 'tavily' },
+    { provider: 'tinyfish' },
+  ],
+})
+
+const response = await router.search({ query: '固态电池最新研究论文' })
+console.log(response.routing, response.results)
+```
+
+配置对应 Provider 的凭据即可使用。限流、可重试的上游不可用错误、超时或额度耗尽时，
+依次切换至下一路由；成功（含空结果）、认证失败、无效请求或配置、不支持的能力及调用方取消均停止执行。
+所有路由尝试均严格保留请求能力。默认最多尝试所有已配置路由，设置 `execution.maxAttempts: 1`
+可禁用备用路由。总超时默认使用 client 的超时配置；未指定 `execution.perAttemptTimeoutMs` 时，
+每次尝试可使用的时间为剩余总预算除以剩余允许尝试次数。
+`routing.attempts` 和 `routing.requestCount` 记录尝试详情及实际网络请求数，失败的 SDK 错误也可附带诊断。
+详见[顺序故障切换指南](docs/routing.md)。
+
 ## 支持的 Provider
 
 | Provider | 默认搜索模式 | 环境变量 |
@@ -130,6 +157,7 @@ DeepSeek、智谱和 TinyFish 也支持网页内容获取。
 
 - [入门指南](docs/getting-started.md)
 - [Provider 和能力矩阵](docs/providers.md)
+- [顺序故障切换](docs/routing.md)
 - [API 参考](docs/api-reference.md)
 - [开发与发布检查](docs/development.md)
 - [架构](docs/architecture.md)

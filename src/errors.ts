@@ -1,4 +1,5 @@
 import type { ProviderId, SearchEngine } from './types.js'
+import type { SearchRouteDecision } from './router.js'
 import { redactSecrets } from './internal/redact.js'
 
 export type SearchErrorCode =
@@ -13,6 +14,7 @@ export type SearchErrorCode =
   | 'INVALID_REQUEST'
   | 'PROVIDER_UNAVAILABLE'
   | 'SEARCH_TIMEOUT'
+  | 'SEARCH_ROUTING_ERROR'
 
 export interface SearchErrorContext {
   provider?: ProviderId
@@ -36,6 +38,8 @@ export class SearchSuiteError extends Error {
   readonly operation?: 'search' | 'fetch'
   readonly statusCode?: number
   readonly retryable: boolean
+  /** Attempt trace attached by an explicitly configured SearchRouter execution. */
+  readonly routing?: SearchRouteDecision
   readonly raw?: unknown
 
   constructor(code: SearchErrorCode, message: string, context: SearchErrorContext = {}) {
@@ -67,6 +71,7 @@ export class SearchSuiteError extends Error {
       ...(this.operation === undefined ? {} : { operation: this.operation }),
       ...(this.statusCode === undefined ? {} : { statusCode: this.statusCode }),
       retryable: this.retryable,
+      ...(this.routing === undefined ? {} : { routing: redactSecrets(this.routing) }),
       ...(this.raw === undefined ? {} : { raw: this.raw }),
     }
   }
@@ -99,8 +104,14 @@ export class SearchAbortedError extends SearchSuiteError {
   }
 }
 
+export class SearchRoutingError extends SearchSuiteError {
+  constructor(message: string) {
+    super('SEARCH_ROUTING_ERROR', message, { operation: 'search' })
+  }
+}
+
 export class ProviderError extends SearchSuiteError {
-  constructor(code: Exclude<SearchErrorCode, 'SEARCH_SUITE_ERROR' | 'CONFIGURATION_ERROR' | 'INVALID_ENGINE' | 'UNSUPPORTED_CAPABILITY' | 'SEARCH_ABORTED'>, message: string, context: ProviderErrorContext) {
+  constructor(code: Exclude<SearchErrorCode, 'SEARCH_SUITE_ERROR' | 'CONFIGURATION_ERROR' | 'INVALID_ENGINE' | 'UNSUPPORTED_CAPABILITY' | 'SEARCH_ABORTED' | 'SEARCH_ROUTING_ERROR'>, message: string, context: ProviderErrorContext) {
     super(code, message, context)
   }
 }

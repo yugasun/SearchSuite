@@ -82,6 +82,37 @@ not load `.env` files itself; use Node.js `--env-file=.env` or your deployment
 environment. Never expose provider credentials in browser bundles or source
 control.
 
+## Ordered search failover
+
+Use the optional `SearchRouter` to configure a primary search provider and
+backups in priority order:
+
+```ts
+import { SearchRouter, SearchSuite } from 'searchsuite'
+
+const router = new SearchRouter({
+  client: new SearchSuite(),
+  routes: [
+    { provider: 'tavily' },
+    { provider: 'tinyfish' },
+  ],
+})
+
+const response = await router.search({ query: 'research papers on batteries' })
+console.log(response.routing, response.results)
+```
+
+Configure credentials for the selected providers. The router proceeds to the
+next route only on rate limits, retryable unavailable errors, timeouts, or quota
+exhaustion. Success (even empty results), authentication, invalid input or
+configuration, unsupported capabilities, and caller cancellation stop execution.
+All routed attempts preserve capabilities strictly. Set `execution.maxAttempts`
+to `1` to disable backup attempts; by default every configured route is eligible.
+The total timeout defaults to the client timeout and is shared among remaining
+allowed attempts unless `execution.perAttemptTimeoutMs` is set.
+`routing.attempts` and `routing.requestCount` expose execution diagnostics on
+responses and routed SDK errors. See the [routing guide](docs/routing.md).
+
 ## Providers
 
 | Provider | Default search mode | Environment variable |
@@ -131,15 +162,18 @@ provide page content fetching.
 
 ## Scope
 
-The framework-agnostic SDK includes eleven search Provider adapters and five
-page-content fetch adapters. Its scope excludes routing, fallback,
-retries, multi-key selection, result fusion, reranking, caching, Crawl, a
-gateway, SaaS features, or a DeepSeek Harness plugin.
+The framework-agnostic SDK includes eleven search Provider adapters, five
+page-content fetch adapters, and an optional `SearchRouter` above
+the single-provider client, with bounded ordered failover. Implicit core
+fallback, retries of the same route, multi-key selection, quota/cost/quality
+routing, result fusion, reranking, caching, Crawl, a gateway,
+SaaS features, and a DeepSeek Harness plugin remain outside its scope.
 
 ## Documentation
 
 - [Getting started](docs/getting-started.md)
 - [Providers and capability matrix](docs/providers.md)
+- [Ordered search failover](docs/routing.md)
 - [API reference](docs/api-reference.md)
 - [Development and release checks](docs/development.md)
 - [Architecture](docs/architecture.md)
