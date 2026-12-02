@@ -1,6 +1,6 @@
 # SearchSuite
 
-[中文文档](README.zh-CN.md) · [Website](https://searchsuite.vercel.app) · [Documentation](docs/README.md)
+[中文文档](README.zh-CN.md) · [Website](https://searchsuite.vercel.app) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [Documentation](docs/README.md)
 
 [![CI](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/searchsuite?label=SDK)](https://www.npmjs.com/package/searchsuite)
@@ -16,22 +16,24 @@ Connect **11 search providers** and **5 page-content providers** through one con
 
 | Use case | Entry point |
 | --- | --- |
-| Search from a TypeScript or Node.js application | [`searchsuite`](packages/sdk/README.md) — zero-runtime-dependency SDK |
-| Search, retrieve pages or configure backups from a terminal | [`@searchsuite/cli`](packages/cli/README.md) — independent CLI |
+| Search and retrieve pages from TypeScript or Node.js | [`searchsuite`](packages/sdk/README.md) — zero-runtime-dependency SDK, available on npm |
+| Search, retrieve pages or configure ordered backups from a terminal | [`@searchsuite/cli`](packages/cli/README.md) — standalone CLI |
 | Give a shell-capable AI agent a reusable search workflow | [SearchSuite Skill](skills/searchsuite/SKILL.md) — uses the CLI |
 
-Requires Node.js 24+. The SDK is ESM-only. The CLI examples describe the new standalone package; until its first npm release, run the local build as described below.
+Requires Node.js 24+. The SDK is ESM-only. Try the [interactive snippet builder](https://searchsuite.vercel.app/#demo) to configure search, fetch or ordered backup examples in your browser and copy a CLI or TypeScript snippet. The demo generates examples locally without making provider requests or requiring API keys.
 
 ## Quick start
 
 ### CLI
 
-Discover supported providers and open an official API key setup page:
+Discover supported providers and get official API key setup instructions without installing the CLI globally:
 
 ```sh
 npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --open --format text
+npx @searchsuite/cli auth tavily --format text
 ```
+
+`providers` and `auth` show local configuration and official setup URLs without calling provider APIs or verifying keys. Add `--open` to `auth` to request a browser launch.
 
 Add the key to your environment, or a `.env` file in the current working directory:
 
@@ -46,16 +48,11 @@ npx @searchsuite/cli search Node.js documentation --provider tavily --max-result
 npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tavily --format text
 ```
 
-Install globally for the shorter `searchsuite` command:
+Without an explicit selector, the CLI uses the command's environment default (`SEARCHSUITE_ENGINE` or `SEARCHSUITE_FETCH_PROVIDER`), then the first eligible configured provider in catalog order. There are no implicit backups. Prefer environment credentials over command-line keys to avoid exposing secrets in shell history.
 
-```sh
-npm install -g @searchsuite/cli
-searchsuite search Node.js documentation --max-results 5
-```
+Alternatively, install globally with `npm install -g @searchsuite/cli` and run `searchsuite`.
 
-The CLI emits normalized JSON by default, or readable text with `--format text`. With no explicit selector, it uses the command's environment default (`SEARCHSUITE_ENGINE` or `SEARCHSUITE_FETCH_PROVIDER`), then the first eligible configured provider in catalog order. Optional `--api-key` overrides the primary provider's key; prefer environment credentials to avoid exposing keys in shell history. No implicit backups or credential verification.
-
-[CLI guide →](docs/cli.md)
+[CLI README →](packages/cli/README.md) · [Full command reference →](docs/cli.md)
 
 ### TypeScript SDK
 
@@ -83,6 +80,7 @@ const page = await client.fetch({
   provider: 'tavily',
   url: 'https://nodejs.org/en/learn',
 })
+console.log(page.body.content)
 ```
 
 Use `provider: 'tavily'` to select its default engine instead. The SDK infers provider-specific options and response types, while normalizing common result fields across providers.
@@ -149,6 +147,31 @@ console.log(response.results, response.routing)
 - **Observable:** `routing.attempts` and `routing.requestCount` show attempted routes and actual requests.
 
 Requires credentials for each configured provider. [Routing guide →](docs/routing.md)
+
+## Use in an AI agent or script
+
+Give your coding agent this installation prompt:
+
+```text
+Install SearchSuite for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md. Install the skill in your supported skill directory and set up the published @searchsuite/cli package. Check Node.js 24+ and run npx @searchsuite/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
+```
+
+Once configured:
+
+1. Run `providers` to discover engines and check local credential presence; use `auth` for setup guidance.
+2. Run `search` with an explicit provider or ordered backups when requested.
+3. Read selected result URLs using `fetch` and a single fetch-capable provider.
+
+The CLI validates capabilities strictly and writes normalized JSON on stdout by default, without `raw` provider data. Safe warnings and errors go to stderr; use `--format text` for human-readable output. Caller cancellation stops execution rather than triggering a backup.
+
+| Exit status | Meaning |
+| --- | --- |
+| `0` | Success, including empty results |
+| `1` | Execution failure |
+| `2` | Invalid arguments or configuration |
+| `130` / `143` | Interrupted / terminated |
+
+[Agent workflow →](skills/searchsuite/SKILL.md) · [Output and exit status reference →](docs/cli.md#output-and-exit-status)
 
 ## Design principles
 

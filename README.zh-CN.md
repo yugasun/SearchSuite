@@ -1,6 +1,6 @@
 # SearchSuite
 
-[English](README.md) · [项目主页](https://searchsuite.vercel.app) · [开发文档](docs/README.md)
+[English](README.md) · [项目主页](https://searchsuite.vercel.app) · [交互式代码示例](https://searchsuite.vercel.app/#demo) · [开发文档](docs/README.md)
 
 [![CI](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/searchsuite?label=SDK)](https://www.npmjs.com/package/searchsuite)
@@ -16,22 +16,24 @@
 
 | 使用场景 | 接入方式 |
 | --- | --- |
-| 在 TypeScript / Node.js 应用中集成搜索 | [`searchsuite`](packages/sdk/README.md) — 零运行时依赖 SDK |
-| 在终端中搜索、获取正文或配置主备 | [`@searchsuite/cli`](packages/cli/README.md) — 独立 CLI |
+| 在 TypeScript / Node.js 应用中搜索和获取网页内容 | [`searchsuite`](packages/sdk/README.zh-CN.md) — 零运行时依赖 SDK，已发布至 npm |
+| 在终端中搜索、获取正文或配置有序主备 | [`@searchsuite/cli`](packages/cli/README.md) — 独立 CLI |
 | 为支持 Shell 的 AI Agent 提供可复用搜索能力 | [SearchSuite Skill](skills/searchsuite/SKILL.md) — 基于 CLI |
 
-需要 Node.js 24 或更高版本，SDK 仅支持 ESM。下方 CLI 示例使用新的独立 npm 包；首次发布前，可按本文开发章节使用本地构建版本。
+需要 Node.js 24 或更高版本，SDK 仅支持 ESM。通过[交互式代码示例](https://searchsuite.vercel.app/#demo)，可在浏览器中配置搜索、网页内容获取或有序主备切换，并复制 CLI 或 TypeScript 代码。示例在本地生成，不发起 Provider 请求，也不需要 API Key。
 
 ## 快速开始
 
 ### CLI
 
-查看支持的 Provider，打开官方 API Key 获取页面：
+无需全局安装，即可查看支持的 Provider 和官方 API Key 获取指引：
 
 ```sh
 npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --open --format text
+npx @searchsuite/cli auth tavily --format text
 ```
+
+`providers` 和 `auth` 展示本地配置状态和官方 API Key 获取页面，不调用 Provider API，也不验证凭据。为 `auth` 添加 `--open` 可请求打开浏览器。
 
 将 API Key 设置为环境变量，或写入当前工作目录的 `.env`：
 
@@ -46,16 +48,11 @@ npx @searchsuite/cli search Node.js documentation --provider tavily --max-result
 npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tavily --format text
 ```
 
-也可以全局安装，直接使用简短的 `searchsuite` 命令：
+未显式指定 Provider 时，CLI 依次使用命令对应的环境变量默认值（`SEARCHSUITE_ENGINE` 或 `SEARCHSUITE_FETCH_PROVIDER`）、Provider 列表中首个符合条件且已配置凭据的服务。不隐式添加备用 Provider。建议使用环境变量而非命令行参数传入密钥，避免泄露到 Shell 历史记录中。
 
-```sh
-npm install -g @searchsuite/cli
-searchsuite search Node.js documentation --max-results 5
-```
+也可以通过 `npm install -g @searchsuite/cli` 全局安装，然后直接使用 `searchsuite` 命令。
 
-CLI 默认输出标准化 JSON，使用 `--format text` 可获得易读文本。未显式指定 Provider 时，依次使用命令对应的环境变量默认值（`SEARCHSUITE_ENGINE` 或 `SEARCHSUITE_FETCH_PROVIDER`）、Provider 列表中首个符合条件且已配置凭据的服务。也支持 `--api-key` 覆盖主 Provider 的凭据，但建议使用环境变量，避免密钥出现在 Shell 历史记录中。不隐式添加备用 Provider，也不自动验证凭据。
-
-[CLI 完整指南 →](docs/cli.md)
+[CLI README →](packages/cli/README.md) · [CLI 完整指南 →](docs/cli.md)
 
 ### TypeScript SDK
 
@@ -83,6 +80,7 @@ const page = await client.fetch({
   provider: 'tavily',
   url: 'https://nodejs.org/en/learn',
 })
+console.log(page.body.content)
 ```
 
 使用 `provider: 'tavily'` 可直接选择该服务的默认引擎。SDK 自动推断 Provider 专属参数和响应类型，并将各服务的通用结果字段标准化。
@@ -149,6 +147,31 @@ console.log(response.results, response.routing)
 - **过程透明：** `routing.attempts` 和 `routing.requestCount` 提供尝试记录和实际请求次数。
 
 请为配置的 Provider 准备对应凭据。[主备路由指南 →](docs/routing.md)
+
+## 在 AI Agent 或脚本中使用
+
+直接将下面的安装 Prompt 发送给你的 AI Agent：
+
+```text
+请根据 https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md 中的说明为我安装 SearchSuite。将 Skill 安装到你支持的技能目录，并配置已发布的 @searchsuite/cli 包。检查 Node.js 版本是否达到 24，并运行 npx @searchsuite/cli providers 检查 Provider 配置。必要时引导我配置首选 Provider，不要要求我在对话中提供 API Key。最后确认 Skill 是否已就绪。
+```
+
+配置完成后：
+
+1. 运行 `providers` 查看支持的引擎和本地凭据配置状态，使用 `auth` 获取配置指引。
+2. 运行 `search`，明确指定 Provider，按需配置有序主备。
+3. 对选中的结果 URL，使用 `fetch` 和一个支持正文获取的 Provider 读取网页内容。
+
+CLI 严格校验能力，默认将标准化 JSON 写入 stdout，不包含 Provider 的 `raw` 数据；安全的警告和错误信息写入 stderr。使用 `--format text` 可获得易读文本。调用方取消会直接终止执行，不触发主备切换。
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 成功，包括空结果 |
+| `1` | 执行失败 |
+| `2` | 参数或配置无效 |
+| `130` / `143` | 中断 / 终止 |
+
+[Agent 工作流 →](skills/searchsuite/SKILL.md) · [输出与退出码参考 →](docs/cli.md#output-and-exit-status)
 
 ## 设计原则
 
