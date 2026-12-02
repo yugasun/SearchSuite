@@ -241,6 +241,61 @@ test('raw abort rejections from injected providers keep timeout and caller cance
   expect(vi.getTimerCount()).toBe(0)
 })
 
+test('nested direct searches do not inflate the routed attempt request count', async () => {
+  const { client, router, fetch } = setup()
+  fetch.mockImplementationOnce(async () => {
+    await client.search({ provider: 'tavily', query: 'nested' })
+    return Response.json(tavilyResponse)
+  })
+  const response = await router.search({ query: 'outer' })
+  expect(response.routing).toMatchObject({ requestCount: 1, attempts: [{ requestCount: 1 }] })
+  expect(fetch).toHaveBeenCalledTimes(2)
+})
+
+test('late attempt completion triggers failover even if its timeout callback has not run', async () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+  try {
+    const { router, fetch } = setup({ perAttemptTimeoutMs: 20 })
+    fetch.mockImplementationOnce(async () => {
+      clock.mockReturnValue(25)
+      return Response.json(tavilyResponse)
+    })
+    const response = await router.search({ query: 'hello' })
+    expect(response.routing).toMatchObject({ routeId: 'backup', attempts: [{ errorCode: 'SEARCH_TIMEOUT' }, { outcome: 'success' }] })
+  } finally {
+    clock.mockRestore()
+  }
+})
+
+test('deadline errors report the same error code on the terminating attempt', async () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+  try {
+    const { router, fetch } = setup()
+    fetch.mockImplementationOnce(async () => {
+      clock.mockReturnValue(30)
+      return Response.json({}, { status: 401 })
+    })
+    await expect(router.search({ query: 'hello', timeoutMs: 30 })).rejects.toMatchObject({
+      code: 'SEARCH_TIMEOUT', routing: { routeId: 'primary', requestCount: 1, attempts: [{ errorCode: 'SEARCH_TIMEOUT' }] },
+    })
+  } finally {
+    clock.mockRestore()
+  }
+})
+
+test('timeouts exceeding the Node timer limit do not expire immediately', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
+  const { client, fetch } = setup()
+  fetch.mockImplementationOnce(async () => {
+    await new Promise(resolve => setTimeout(resolve, 10))
+    return Response.json(tavilyResponse)
+  })
+  const pending = client.search({ provider: 'tavily', query: 'hello', timeoutMs: 2_147_483_648 })
+  await vi.advanceTimersByTimeAsync(10)
+  await expect(pending).resolves.toMatchObject({ provider: 'tavily' })
+  expect(vi.getTimerCount()).toBe(0)
+})
+
 test.each([0, -1, NaN, Infinity])('rejects invalid per-call timeout %s before HTTP', async timeoutMs => {
   const { client, router, fetch } = setup()
   await expect(client.search({ provider: 'tavily', query: 'hello', timeoutMs })).rejects.toBeInstanceOf(ConfigurationError)

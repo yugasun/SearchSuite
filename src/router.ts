@@ -139,29 +139,37 @@ export class SearchRouter {
     }
     const eligible = this.routes.slice(0, this.execution.maxAttempts ?? this.routes.length)
     for (const [index, route] of eligible.entries()) {
-      if (request.signal?.aborted) throw tracedError(new SearchAbortedError(), route)
-      const remaining = deadline - performance.now()
-      if (remaining <= 0) throw tracedError(new SearchTimeoutError('Routed search deadline exceeded', { provider: route.provider, engine: route.engine }), route)
+      const previous = eligible[index - 1]
+      if (request.signal?.aborted) throw previous ? tracedError(new SearchAbortedError(), previous) : new SearchAbortedError()
       const started = performance.now()
+      const remaining = deadline - started
+      if (remaining <= 0) {
+        const error = new SearchTimeoutError('Routed search deadline exceeded', previous && { provider: previous.provider, engine: previous.engine })
+        throw previous ? tracedError(error, previous) : error
+      }
+      const attemptTimeout = Math.min(this.execution.perAttemptTimeoutMs ?? remaining / (eligible.length - index), remaining)
+      const attemptDeadline = started + attemptTimeout
       let attemptRequests = 0
       try {
         const response = await this.client[routedSearch]({
           ...request,
           engine: route.engine,
           ...(route.providerOptions === undefined ? {} : { providerOptions: structuredClone(route.providerOptions) }),
-          timeoutMs: Math.min(this.execution.perAttemptTimeoutMs ?? remaining / (eligible.length - index), remaining),
+          timeoutMs: attemptTimeout,
         }, () => { requestCount++; attemptRequests++ })
         if (request.signal?.aborted) throw new SearchAbortedError()
-        if (performance.now() >= deadline) throw new SearchTimeoutError('Routed search deadline exceeded', { provider: route.provider, engine: route.engine })
+        if (performance.now() >= attemptDeadline) throw new SearchTimeoutError('Routed search attempt deadline exceeded', { provider: route.provider, engine: route.engine })
         attempts.push({ routeId: route.id, provider: route.provider, engine: route.engine, outcome: 'success', latencyMs: Math.max(0, Math.round(performance.now() - started)), requestCount: attemptRequests })
         return { ...response, routing: trace(route) }
       } catch (caught) {
-        const error = request.signal?.aborted && !(caught instanceof SearchAbortedError) ? new SearchAbortedError() : caught
-        attempts.push({ routeId: route.id, provider: route.provider, engine: route.engine, outcome: 'error', latencyMs: Math.max(0, Math.round(performance.now() - started)), requestCount: attemptRequests, ...(error instanceof SearchSuiteError ? { errorCode: error.code } : {}) })
+        const ended = performance.now()
+        const error = request.signal?.aborted && !(caught instanceof SearchAbortedError) ? new SearchAbortedError()
+          : ended >= attemptDeadline && !(caught instanceof SearchAbortedError) && !(caught instanceof SearchTimeoutError)
+            ? new SearchTimeoutError('Routed search attempt deadline exceeded', { provider: route.provider, engine: route.engine, cause: caught })
+            : caught
+        attempts.push({ routeId: route.id, provider: route.provider, engine: route.engine, outcome: 'error', latencyMs: Math.max(0, Math.round(ended - started)), requestCount: attemptRequests, ...(error instanceof SearchSuiteError ? { errorCode: error.code } : {}) })
         if (error instanceof SearchAbortedError) throw tracedError(error, route)
-        if (performance.now() >= deadline) {
-          throw tracedError(error instanceof SearchTimeoutError ? error : new SearchTimeoutError('Routed search deadline exceeded', { provider: route.provider, engine: route.engine, cause: error }), route)
-        }
+        if (ended >= deadline) throw tracedError(error instanceof SearchTimeoutError ? error : new SearchTimeoutError('Routed search deadline exceeded', { provider: route.provider, engine: route.engine, cause: error }), route)
         const failover = error instanceof SearchSuiteError && (
           error.code === 'RATE_LIMIT_ERROR' || error.code === 'SEARCH_TIMEOUT'
           || (error.code === 'PROVIDER_UNAVAILABLE' && error.retryable)
