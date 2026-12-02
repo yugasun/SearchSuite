@@ -1,0 +1,82 @@
+{
+  "name": "searchsuite",
+  "version": "0.5.0",
+  "description": "A type-safe, zero-dependency TypeScript SDK for search and web content across eleven providers.",
+  "keywords": [
+    "search",
+    "web-search",
+    "typescript",
+    "sdk",
+    "ai-agent",
+    "rag",
+    "baidu",
+    "doubao",
+    "tavily",
+    "exa",
+    "serper",
+    "deepseek",
+    "zhipu",
+    "bocha",
+    "alibaba",
+    "anysearch",
+    "tinyfish",
+    "content-fetch",
+    "web-fetch",
+    "nodejs",
+    "esm"
+  ],
+  "homepage": "https://searchsuite.vercel.app",
+  "bugs": {
+    "url": "https://github.com/yugasun/SearchSuite/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yugasun/SearchSuite.git",
+    "directory": "packages/sdk"
+  },
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/catalog.d.ts",
+      "import": "./dist/catalog.js"
+    }
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "README.zh-CN.md",
+    "docs/architecture.svg",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run test/unit test/contract",
+    "test:live": "vitest run test/integration",
+    "test:watch": "vitest",
+    "test:pack": "node test/pack/verify.mjs",
+    "pack:check": "pnpm build && pnpm exec publint && pnpm test:pack",
+    "check": "pnpm typecheck && pnpm test && pnpm pack:check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "publint": "^0.3.0",
+    "tsdown": "^0.22.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.4"
+  }
+}

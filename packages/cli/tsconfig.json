@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "searchsuite": [
+        "../sdk/src/index.ts"
+      ],
+      "searchsuite/catalog": [
+        "../sdk/src/catalog.ts"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test",
+    "tsdown.config.ts",
+    "vitest.config.ts"
+  ]
+}

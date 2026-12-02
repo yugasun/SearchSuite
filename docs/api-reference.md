@@ -19,7 +19,7 @@ const client = new SearchSuite({
 })
 ```
 
-The constructor accepts [`SearchSuiteOptions`](../src/types.ts):
+The constructor accepts [`SearchSuiteOptions`](../packages/sdk/src/types.ts):
 
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ modes are represented by semantic `providerOptions`, not upstream endpoint
 names. For example, `searchDepth` selects Tavily's search depth while the
 request still uses `provider: 'tavily'`.
 
-[`ProviderSearchRequest`](../src/types.ts) contains:
+[`ProviderSearchRequest`](../packages/sdk/src/types.ts) contains:
 
 - `provider`: one of `baidu`, `doubao`, `tavily`, `exa`, `serper`, `deepseek`,
   `zhipu`, `bocha`, `alibaba`, `anysearch`, or `tinyfish`.
@@ -197,7 +197,7 @@ dependency to SearchSuite's core.
 
 ## Responses and results
 
-Every provider returns [`SearchResponse`](../src/types.ts):
+Every provider returns [`SearchResponse`](../packages/sdk/src/types.ts):
 
 | Field | Meaning |
 | --- | --- |
@@ -224,7 +224,7 @@ a `PROVIDER_LIMIT` warning; the response retains the common normalized value.
 
 ## Warnings and capability policy
 
-[`SearchWarning`](../src/types.ts) has one of two codes:
+[`SearchWarning`](../packages/sdk/src/types.ts) has one of two codes:
 
 - `UNSUPPORTED_CAPABILITY`: a common parameter is not mapped by the selected
   adapter.
@@ -246,7 +246,7 @@ Provider-limit warnings are independent of this mode and are still delivered to
 
 ## Errors
 
-All exported error classes are defined in [`src/errors.ts`](../src/errors.ts).
+All exported error classes are defined in [`packages/sdk/src/errors.ts`](../packages/sdk/src/errors.ts).
 Each instance has a stable `code`, a redacted `message`, `retryable`, and optional
 `provider`, `engine`, `statusCode`, and safe `raw` metadata. `toJSON()` returns
 the serializable public metadata and excludes the non-enumerable `cause`.

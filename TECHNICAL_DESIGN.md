@@ -2,9 +2,9 @@
 
 状态：已实现，含工作区中的未发布增量
 
-历史设计基线：v0.1.0；当前路由增量不承诺发布版本
+历史设计基线：v0.1.0；当前增量包含独立 CLI
 
-最后更新：2026-12-01
+最后更新：2026-12-02
 
 ## 1. 问题与方案
 
@@ -179,74 +179,30 @@ Bocha 的通用 `timeRange` 映射为 `freshness`；显式 `providerOptions.fres
 ## 5. 实际代码结构
 
 ```text
-src/
-├── index.ts
-├── client.ts
-├── provider.ts
-├── types.ts
-├── capabilities.ts
-├── errors.ts
-├── registry.ts
-├── warnings.ts
-├── internal/
-│   ├── engine.ts
-│   ├── http.ts
-│   ├── normalize.ts
-│   ├── provider-utils.ts
-│   ├── redact.ts
-│   └── signal.ts
-└── providers/
-    ├── baidu.ts
-    ├── doubao.ts
-    ├── tavily.ts
-    ├── exa.ts
-    ├── serper.ts
-    ├── deepseek.ts
-    ├── zhipu.ts
-    ├── bocha.ts
-    ├── alibaba.ts
-    ├── anysearch.ts
-    ├── tinyfish.ts
-    └── tinyfish-fetch.ts
-
-test/
-├── helpers.ts
-├── setup.ts
-├── contract/
-│   └── provider-contract.test.ts
-├── fixtures/
-│   ├── baidu.ts
-│   ├── doubao.ts
-│   ├── tavily.ts
-│   ├── exa.ts
-│   └── serper.ts
-├── integration/
-│   ├── baidu.live.test.ts
-│   ├── doubao.live.test.ts
-│   ├── tavily.live.test.ts
-│   ├── exa.live.test.ts
-│   ├── serper.live.test.ts
-│   └── live-timeout.ts
-├── typecheck/
-│   └── consumer.ts
-└── unit/
-    ├── client.test.ts
-    ├── engine.test.ts
-    ├── errors.test.ts
-    ├── http.test.ts
-    ├── normalize.test.ts
-    ├── redact.test.ts
-    ├── registry.test.ts
-    ├── signal.test.ts
-    ├── types.test.ts
-    └── providers/
-
-examples/
-├── basic-search.ts
-├── switch-providers.ts
-├── cancellation.ts
-└── provider-options.ts
+SearchSuite/
+├── packages/
+│   ├── sdk/                         # npm: searchsuite
+│   │   ├── src/
+│   │   │   ├── index.ts / catalog.ts # 公共入口
+│   │   │   ├── client.ts / router.ts
+│   │   │   ├── types.ts / errors.ts / capabilities.ts
+│   │   │   ├── provider.ts / registry.ts / warnings.ts
+│   │   │   ├── internal/            # HTTP、规范化、引擎、凭据与 signal
+│   │   │   └── providers/           # search / fetch adapters
+│   │   ├── test/                    # unit / contract / fixtures / integration / typecheck / pack
+│   │   ├── CHANGELOG.md
+│   │   └── package.json / tsconfig.json / tsdown.config.ts / vitest.config.ts
+│   └── cli/                         # npm: @searchsuite/cli
+│       ├── src/                     # Commander、选择、执行和输出
+│       ├── test/                    # unit / pack
+│       └── package.json / tsconfig.json / tsdown.config.ts / vitest.config.ts
+├── examples/                        # 私有 workspace consumer
+├── docs/ / skills/
+├── .changeset/ / .github/
+└── package.json / pnpm-workspace.yaml / pnpm-lock.yaml / tsconfig.json
 ```
+
+根目录是 private pnpm workspace，集中管理 lint、发布与统一构建命令；各包独立构建、测试和发布。SDK 目录名为 `sdk` 而不是 `core`，因为它包含完整的对外 API 和 Provider 实现，不仅是内部核心执行逻辑。npm 包名保持 `searchsuite`。
 
 保持 Provider Adapter 精简。只有在至少三个 Provider 已证明存在相同需求时，才考虑抽取更复杂的共享 HTTP 抽象；当前共享层只包含小型、可测试的函数。
 
@@ -282,7 +238,7 @@ SearchResponse<E>
 - Types：表达跨 Provider 可迁移概念，并提供 Provider 级类型推导；
 - Router（可选上层，见第 13 节）：按配置顺序尝试 Provider / Engine；不得渗入 Adapter 或改变核心单次请求语义。
 
-Fetch URL policy 统一由 `src/internal/fetch-normalize.ts` 在 Provider 初始化前执行：
+Fetch URL policy 统一由 `packages/sdk/src/internal/fetch-normalize.ts` 在 Provider 初始化前执行：
 解析、序列化绝对 HTTP(S) URL；DeepSeek 与 Zhipu 禁止 URL 凭据，DeepSeek 限制
 序列化后的 URL 最多 8192 字符。Adapter 消费归一化 URL，不重复执行长度检查。
 
@@ -331,23 +287,17 @@ Provider factory 在该 Provider 首次初始化时解析配置，并由 Registr
 
 项目使用 pnpm 10.32.1、TypeScript strict、tsdown、Vitest 与 Oxlint。
 
-默认 `pnpm test` 只运行 `test/unit` 与 `test/contract`，不得访问网络或消耗 Provider credits。`pnpm test:live` 只用于显式、凭据门控的真实集成检查。构建输出为 Node.js 24 ESM、`.d.ts` 与 source map；发布包只包含 ESM、声明和必要元数据，不包含 source map，并保持零 runtime dependency。
+默认 `pnpm test` 运行 SDK `test/unit` 与 `test/contract` 以及 CLI 单元测试，不得访问网络或消耗 Provider credits。`pnpm test:live` 只用于显式、凭据门控的真实集成检查。构建输出为 Node.js 24 ESM、`.d.ts` 与 source map；发布包只包含 ESM、声明和必要元数据，不包含 source map，并保持零 runtime dependency。
 
 当前 GitHub Actions 在 Node.js 24.x 与 Node Current 上实际执行：
 
 1. `pnpm install --frozen-lockfile`
-2. `pnpm typecheck`
-3. `pnpm lint`
-4. `pnpm test`
-5. `pnpm build`
-6. `pnpm exec publint`
+2. `pnpm check`（typecheck、lint、离线 test、build、publint、test:pack）
 
-CI 不运行 Live Test，也不创建 tarball。以下是发布前手工检查：
-
-- `pnpm pack` 并检查 tarball 文件清单；
-- 在干净 Node.js 24 ESM consumer 中安装 tarball 并导入；
-- 在干净 TypeScript consumer 中验证声明路径与 Provider/options 推导；
-- 发布后从 npm registry 安装并验证实际产物。
+CI 不运行 Live Test。`pnpm pack:check` 执行构建、publint 与 `pnpm test:pack`；
+后者创建 tarball 并在干净 consumer 中验证 ESM 导入、CLI executable / npm exec、
+mocked search/failover/fetch、信号退出与 NodeNext 声明消费，全程不访问 Provider。
+发布验证同样运行 `pnpm check`；发布后可从 npm registry 安装并验证实际产物。
 
 详见 [Development](docs/development.md)。
 
@@ -386,6 +336,7 @@ CI 不运行 Live Test，也不创建 tarball。以下是发布前手工检查�
 
 ## 12. 公开文档导航
 
+- [CLI guide](docs/cli.md)
 - [Getting started](docs/getting-started.md)
 - [Providers](docs/providers.md)
 - [API reference](docs/api-reference.md)
@@ -449,4 +400,71 @@ client timeout 通过私有 symbol 复用，不新增公开 getter 或导出 sym
   cost/latency/quality 路由、结果融合、重排或缓存。
 
 使用和错误边界见 [Ordered search failover](docs/routing.md)。
+
+## 14. 独立 CLI
+
+CLI 作为独立 npm 包 `@searchsuite/cli`（monorepo 中的 `packages/cli`）发布，提供 `searchsuite` executable；
+`searchsuite` SDK 包保持零 runtime dependency 且不含 `bin`。CLI 使用 [Commander](https://github.com/tj/commander.js)
+解析命令、选项和帮助，在 SDK 及可选 Router 之上做选择和输出，不修改 Provider Adapter 的路由语义。
+CLI 只依赖 SDK 公共入口：`searchsuite` 与只读、无副作用的 `searchsuite/catalog` 子路径
+（`providerCatalog`、`parseSearchEngine`、`readProviderApiKey`、`ProviderCatalogEntry`），不导入 SDK 内部模块。
+Commander 的原生诊断（可能回显含 Key 的参数）被抑制，统一映射为固定 `CLI_USAGE_ERROR` 提示。
+参数解析只生成已验证的结构化参数，执行与渲染分离；未来 TUI 以 Ink 实现，并通过单独命令动态加载，
+不影响普通命令的启动和依赖。
+
+```sh
+npx @searchsuite/cli search Node.js documentation --max-results 5
+npx @searchsuite/cli search Node.js documentation --engine tavily:advanced
+npx @searchsuite/cli search Node.js documentation --provider tavily --backup tinyfish --backup exa:neural
+npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tinyfish --format text
+```
+
+- search 位置参数按空格连接，不要求整个 query 引号包裹；支持 `--` 分隔符。
+  `--provider` 与 `--engine` 互斥，`--backup` 可重复最多 7 次，接受裸 Provider 或完整 Engine。
+  公共选项为 `--max-results`（正安全整数）、`--timeout-ms`（正整数且不超过 2^31−1 ms）、
+  `--time-range day|week|month|year`、可重复 `--include-domain` / `--exclude-domain`、
+  `--format json|text`。Provider 限制仍由 SDK 处理。
+- search/fetch 均支持 `--api-key`（非空、不可重复）。fetch 只接受一个不含嵌入凭据的绝对 HTTP(S) URL，以及 `--provider`、`--api-key`、`--timeout-ms`、
+  `--format`。未知或跨命令选项、缺失值、重复单值选项和无效位置参数/数字在 HTTP 前拒绝。
+  全局/命令 `--help/-h`、全局 `--version/-v` 不初始化 Provider 或访问网络。
+- 主 Provider 选择优先级为显式 selector > 命令独立环境变量 > 固定 catalog 顺序中首个符合命令且配置非空凭据的
+  Provider（与 `providers` 列表及 `providerCatalog` 顺序一致，不依赖 `.env` 行序或环境变量插入顺序）。`SEARCHSUITE_ENGINE` 接受裸 Provider 或完整 Engine，`SEARCHSUITE_FETCH_PROVIDER`
+  仅接受 Tavily、Exa、DeepSeek、Zhipu、TinyFish 的裸 Provider 名。无合格凭据时提示配置；多家凭据不报错、不自动添加备份；
+  无效/未配置的显式或环境变量 selector 不自动改选。Baidu、Doubao 的凭据 aliases 各算一家；
+  AnySearch 无 Key 时必须显式选择，不自动匿名搜索。凭据别名通过 `searchsuite/catalog` 与 SDK 共用同一映射。
+- Alibaba CLI 使用 `DASHSCOPE_API_KEY` 和 `SEARCHSUITE_ALIBABA_BASE_URL`；后者转换为显式
+  `providers.alibaba.baseUrl`，缺失时不参与自动推断。不扩展 SDK 的 baseUrl 解析语义。
+  `--api-key` 优先于主 Provider 环境凭据；必须同时存在显式或环境默认 selector，不进行凭据自动推断。
+  同一 Provider 的不同主备 Engine 共用该 Key，其他 Provider 仍使用各自环境凭据。Key 不持久化、不写入环境；
+  输出中对显式 Key 同样脱敏。建议优先用环境变量避免 shell 历史和进程参数暴露。
+  CLI 使用 Node 原生 `util.parseEnv` 自动读取当前工作目录 `.env`；仅合并已知凭据 aliases 和三个 CLI 配置变量，
+  不修改 process.env。命令参数 > 已有环境变量 > `.env`，同一 Provider 的非空环境凭据优先于文件中的任意 alias。
+  已存在的空环境变量也阻止同名文件变量覆盖；不查找父目录、不做变量展开。缺失文件忽略，不可读报配置错误，
+  help/version 不读取文件。SDK 本身保持不自动加载 `.env`，不提供交互登录或其他配置文件。
+- `providers [--format json|text]` 从 `providerCatalog`（凭据、Engine、fetch 能力）与 CLI 静态官方 setup URL 表生成目录，
+  只报告本地非空凭据/必要 endpoint 是否存在，不验证账号、额度或健康状态，不输出 Key 值。
+  `auth <provider> [--open] [--format json|text]` 输出官方注册/Key 管理入口及配置说明；仅显式 `--open`
+  才通过系统浏览器启动器请求打开固定 HTTPS URL，不使用 shell，不向启动器传递 Provider 凭据。
+  不进行实际 OAuth、账号登录、凭据签发/保存。启动器无法启动时返回 1 并保留手动指引；启动成功仅表示请求已发起。
+  认证或 Provider 配置错误附加对应官方入口、环境变量名与 auth 命令；无选择时引导 providers，绝不自动打开页面。
+- 没有 `--backup` 时直接调用 `client.search()`，有备份时按声明顺序使用第 13 节 Router；
+  CLI direct search 同样严格校验 capability。没有隐式备用路由、额外 retry、探测或并行执行；
+  `--timeout-ms` 默认为 SDK 30 秒，有备份时为总 deadline，沿用 Router 默认预算分配和 failover 策略。
+  fetch 使用 SDK 客户端 timeout，不改变现有 FetchRequest 类型；取消沿用 AbortSignal。
+- 默认 `json` 以字段白名单输出标准化 SearchResponse / FetchResponse（含有路由时的 routing），
+  排除所有层级 `raw`；`text` 输出简洁搜索结果或正文并清除终端控制字符。
+  输出对回显的已配置 Key 脱敏；错误诊断使用安全固定提示与错误码，不输出 raw、cause、stack 或凭据。
+  帮助、版本和成功结果走 stdout，warning 和诊断走 stderr，失败不输出部分结果。
+  退出码为成功（含空结果）/帮助/版本 `0`、执行错误 `1`、参数/配置错误 `2`、SIGINT `130`、SIGTERM `143`。
+  SDK 本地参数校验产生的无 HTTP status 的 `INVALID_REQUEST`（如包含/排除域名冲突、Provider 输入长度超限）返回 `2`；上游 HTTP 400/422 拒绝仍返回 `1`。
+  入口通过 AbortController 协作取消，结束时撤销信号处理器，设置 process.exitCode 而非强制退出。
+- SDK tsdown 在 `packages/sdk/dist` 构建 `index` 与 `catalog` 两个 Node.js 24 ESM entry 及声明；CLI 包单独构建 `packages/cli/dist/cli.js`，
+  外部化 `searchsuite` 与 `commander`，首行为 `#!/usr/bin/env node`，版本由构建时 CLI package metadata 注入。
+  CLI 包依赖 `searchsuite: workspace:^`（发布时为 `^<SDK 版本>`）与 `commander`，两包通过 Changesets 独立版本化。
+  离线 CLI 单元测试注入 fetch/env/streams/signal；SDK packed 检查覆盖零依赖、无 `bin`、两个导出及 NodeNext 声明；
+  CLI packed 检查离线安装 SDK、CLI 与 Commander tarball，覆盖 executable、npm exec、主备、fetch、`.env` 与信号退出。
+
+完整使用契约见 [CLI guide](docs/cli.md)。高级 Provider options、Router execution options 和注入 fetch 等
+继续通过 SDK 提供。
+
 - [Documentation index](docs/README.md)

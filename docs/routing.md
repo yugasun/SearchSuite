@@ -29,6 +29,17 @@ Tavily is the primary route and TinyFish is the backup. Multiple routes enable
 failover by default. A successful search, including an empty result set, stops
 execution. Route order is application policy, not a benchmark of provider quality.
 
+From the CLI, the same ordered failover is available without writing SDK code:
+
+```sh
+npx @searchsuite/cli search TypeScript SDK documentation --provider tavily --backup tinyfish --max-results 5
+```
+
+Only explicit `--backup` entries become backup routes (up to seven). The CLI
+uses the router's default execution settings and strict capabilities, with no
+implicit backups, and `--timeout-ms` sets the total budget. See the
+[CLI guide](cli.md) for selection and output details.
+
 ## Configure routes
 
 Supply one to eight routes. Each route selects a typed `provider` or `engine`

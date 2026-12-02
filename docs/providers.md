@@ -8,7 +8,8 @@ configured providers or engines in priority order, with bounded sequential
 failover on eligible failures by default. Every routed attempt uses strict
 capability validation regardless of client mode; authentication, configuration,
 and unsupported capability errors stop execution. Routing does not change this
-matrix or preflight provider health.
+matrix or preflight provider health. The [CLI](cli.md) uses the same capability
+matrix in strict mode and never infers backups from configured credentials.
 
 ## Quick reference
 
@@ -36,7 +37,9 @@ only compatibility exception is Doubao: the exact legacy base URL
 as provided.
 
 Alibaba is the exception to default endpoint resolution: configure its workspace
-origin explicitly with `providers.alibaba.baseUrl` (see below).
+origin explicitly with `providers.alibaba.baseUrl` (see below), or set
+`SEARCHSUITE_ALIBABA_BASE_URL` for the CLI. AnySearch without a key is available
+only through explicit selection and is not automatically selected by the CLI.
 
 ```ts
 import { SearchSuite } from 'searchsuite'

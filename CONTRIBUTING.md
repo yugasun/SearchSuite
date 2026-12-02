@@ -1,7 +1,7 @@
 # Contributing to SearchSuite
 
 Thank you for helping improve SearchSuite. Contributions are welcome for the
-framework-independent TypeScript SDK, its five v0.1 providers, tests, examples,
+framework-independent TypeScript SDK, its providers, the separate CLI, tests, examples,
 and public documentation. Please keep changes within the current project scope
 described in [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md).
 
@@ -18,24 +18,18 @@ corepack prepare pnpm@10.32.1 --activate
 pnpm install --frozen-lockfile
 ```
 
-The package is ESM-only, uses TypeScript strict mode and native Web Platform
-APIs, and must retain zero runtime dependencies in v0.1.
+The SDK in `packages/sdk` is ESM-only, uses TypeScript strict mode and native Web Platform APIs, and must retain zero runtime dependencies. The CLI in `packages/cli` is a separate package. Run workspace commands at the repository root.
 
 ## Validate a change
 
 Run the offline checks before opening a pull request:
 
 ```sh
-pnpm typecheck
-pnpm lint
-pnpm test
-pnpm build
-pnpm exec publint
-pnpm pack:check
+pnpm check
 ```
 
 `pnpm test` is the offline default and must never contact a provider or consume
-credits. `pnpm pack:check` currently builds the package and runs publint; see the
+credits. `pnpm pack:check` currently builds both packages, runs publint and verifies the packed artifacts; see the
 [development guide](docs/development.md) for the clean-consumer and tarball
 checks used for release validation.
 
@@ -43,7 +37,8 @@ Live tests are optional, credential-gated, and must be invoked deliberately.
 For example:
 
 ```sh
-node --env-file=.env node_modules/vitest/vitest.mjs run \
+cd packages/sdk
+node --env-file=../../.env node_modules/vitest/vitest.mjs run \
   test/integration/exa.live.test.ts
 ```
 
