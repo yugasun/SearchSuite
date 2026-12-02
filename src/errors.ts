@@ -39,7 +39,7 @@ export class SearchSuiteError extends Error {
   readonly statusCode?: number
   readonly retryable: boolean
   /** Attempt trace attached by an explicitly configured SearchRouter execution. */
-  readonly routing?: SearchRouteDecision
+  declare readonly routing?: SearchRouteDecision
   readonly raw?: unknown
 
   constructor(code: SearchErrorCode, message: string, context: SearchErrorContext = {}) {

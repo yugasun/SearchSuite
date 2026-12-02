@@ -91,7 +91,7 @@ export class SearchSuite {
   private readonly unsupportedParamMode: UnsupportedParamMode
   private readonly onWarning: SearchSuiteOptions['onWarning']
   private readonly fetcher: typeof globalThis.fetch
-  private readonly routeRequestObserver = new AsyncLocalStorage<() => void>()
+  private readonly routeRequestObserver = new AsyncLocalStorage<(() => void) | undefined>()
   private readonly observedFetch: typeof globalThis.fetch = (...args) => {
     this.routeRequestObserver.getStore()?.()
     return this.fetcher(...args)
@@ -121,7 +121,7 @@ export class SearchSuite {
   async search<P extends ProviderId>(request: ProviderSearchRequest<P>): Promise<SearchResponseFor<P>>
   async search<E extends SearchEngine>(request: SearchRequest<E>): Promise<SearchResponse<E>>
   async search(request: ProviderSearchRequest | SearchRequest): Promise<SearchResponse> {
-    return this.executeSearch(request)
+    return this.routeRequestObserver.run(undefined, () => this.executeSearch(request))
   }
 
   /** @internal */
@@ -148,7 +148,7 @@ export class SearchSuite {
         ? { providerOptions: 'providerOptions' in resolved ? resolved.providerOptions : undefined }
         : {}),
     } as SearchRequest<SearchEngine>
-    const combined = combineSignals(timeoutMs, request.signal)
+    const combined = combineSignals(timeoutMs, request.signal, true)
 
     try {
       combined.throwIfAborted()
