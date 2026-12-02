@@ -4,233 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f2f3ef" />
-    <meta name="description" content="SearchSuite is a type-safe TypeScript SDK for search and page content across 11 providers. Choose an adapter and keep the same API." />
-    <meta property="og:title" content="SearchSuite — One API for search" />
-    <meta property="og:description" content="One type-safe interface for search and page content. Eleven providers, one explicit request." />
+    <meta name="description" content="SearchSuite brings 11 search providers and 5 page-content providers to your app or agent. A zero-dependency TypeScript SDK, a standalone CLI, and explicit ordered backups." />
+    <meta property="og:title" content="SearchSuite — Search, fetch, and keep a backup" />
+    <meta property="og:description" content="Your provider, your interface, your backup plan. Search and fetch with the SearchSuite SDK and standalone CLI." />
     <meta property="og:type" content="website" />
-    <title>SearchSuite — One API for search</title>
+    <title>SearchSuite — Search, fetch, and keep a backup</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <style>
-      :root {
-        color-scheme: light;
-        --paper: #f2f3ef;
-        --sheet: #fafbf5;
-        --ink: #20251f;
-        --muted: #555d50;
-        --tone: #e4e7dc;
-        --accent: #d5f06a;
-        --accent-deep: #556e21;
-        --reverse: #f4f7ec;
-        --reverse-muted: #bbc5b1;
-        --code-bg: #161c16;
-        --code-key: #c5e777;
-        --code-string: #eab87e;
-        --radius: 16px;
-        --gutter: clamp(18px, 4.4vw, 72px);
-        --display: clamp(38px, 5.2vw, 76px);
-        --heading: clamp(32px, 3.6vw, 52px);
-        --subheading: clamp(20px, 2vw, 28px);
-        --text: 16px;
-        --small: 14px;
-        --font: 'Manrope', system-ui, sans-serif;
-      }
-      *, *::before, *::after { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
-      body { margin: 0; font: 500 var(--text)/1.65 var(--font); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
-      a { color: inherit; text-decoration: none; }
-      button, select { font: inherit; color: inherit; }
-      button { cursor: pointer; }
-      button:disabled { cursor: not-allowed; }
-      :focus-visible { outline: 3px solid var(--accent-deep); outline-offset: 4px; }
-      .dark :focus-visible { outline-color: var(--accent); }
-      .wrap { width: min(1280px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
-      h1, h2, h3, p { margin: 0; }
-      h1, h2, h3 { line-height: 1.12; letter-spacing: -.045em; font-weight: 750; }
-      h1 { font-size: var(--display); }
-      h2 { font-size: var(--heading); }
-      h3 { font-size: var(--subheading); }
-      .muted { color: var(--muted); }
-      .small { font-size: var(--small); }
-      .skip-link { position: absolute; top: -100px; left: var(--gutter); z-index: 10; padding: 12px 16px; background: var(--accent); }
-      .skip-link:focus { top: 8px; }
-      .topbar { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-      .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -.055em; white-space: nowrap; }
-      .brand img { display: block; width: 34px; height: 34px; }
-      .nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); font-size: var(--small); font-weight: 650; }
-      .nav a { transition: color .2s ease; }
-      .nav a:hover, .text-link:hover { color: var(--accent-deep); }
-      .nav-github { padding: 10px 16px; background: var(--tone); border-radius: var(--radius); white-space: nowrap; }
-      .button, .text-link { display: inline-flex; align-items: center; gap: 14px; font-weight: 700; }
-      .button { justify-content: space-between; min-height: 52px; padding: 13px 20px; border: 0; border-radius: var(--radius); background: var(--ink); color: var(--reverse); transition: background .22s ease, color .22s ease; }
-      .button:hover { background: var(--accent-deep); color: var(--reverse); }
-      .arrow-icon { width: 18px; height: 18px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-      .stripe { display: flex; overflow: hidden; height: 12px; gap: 7px; }
-      .stripe span { display: block; background: var(--accent); width: 46px; flex: 0 0 46px; }
-      .stripe span:nth-child(3n + 2) { width: 34px; flex-basis: 34px; }
-      .stripe span:nth-child(3n) { width: 22px; flex-basis: 22px; }
-      .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 0 52px; align-items: stretch; }
-      .hero-card { display: flex; flex-direction: column; justify-content: space-between; background: var(--sheet); border-radius: var(--radius); overflow: hidden; }
-      .hero-copy { padding: clamp(28px, 4vw, 56px); flex: 1; display: flex; flex-direction: column; justify-content: center; }
-      .hero-copy h1 span { display: block; }
-      .hero-copy h1 span:last-child { color: var(--accent-deep); }
-      .hero-copy p { margin-top: 28px; max-width: 38ch; font-size: var(--text); }
-      .hero-copy .button { align-self: flex-start; margin-top: 28px; }
-      .hero-links { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding: 0 clamp(28px, 4vw, 56px) 28px; font-size: var(--small); color: var(--muted); }
-      .hero-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
-      .dark { color: var(--reverse); background: var(--ink); }
-      .request-demo { min-width: 0; padding: clamp(20px, 3vw, 38px); border-radius: var(--radius); display: flex; flex-direction: column; gap: 14px; }
-      .demo-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-      .demo-head strong { font-size: var(--subheading); font-weight: 700; letter-spacing: -.03em; }
-      .demo-note { font-size: var(--small); color: var(--reverse-muted); }
-      .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      .control { min-width: 0; display: grid; gap: 7px; font-size: var(--small); color: var(--reverse-muted); }
-      .control select { width: 100%; min-height: 44px; padding: 8px 10px; color: var(--reverse); background: var(--code-bg); border: 1px solid #5a6553; border-radius: 8px; }
-      .control select option { color: var(--ink); background: var(--sheet); }
-      .code-panel { min-width: 0; background: var(--code-bg); border-radius: var(--radius); overflow: hidden; }
-      .code-header { min-height: 48px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--small); color: var(--reverse-muted); }
-      .copy-button { min-height: 34px; flex: 0 0 auto; padding: 5px 12px; border: 0; border-radius: 8px; color: var(--ink); background: var(--accent); font-size: var(--small); font-weight: 700; transition: background .18s ease; }
-      .copy-button:hover { background: var(--sheet); }
-      pre { margin: 0; overflow-x: auto; padding: 4px 16px 20px; font: 14px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
-      code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-      .code-key { color: var(--code-key); }
-      .code-string { color: var(--code-string); }
-      .response { display: grid; gap: 6px; min-width: 0; }
-      .response-title { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; font-size: var(--small); }
-      .response-title span { color: var(--reverse-muted); }
-      .response pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; }
-      .requirements { min-height: 2.6em; font-size: var(--small); color: var(--reverse-muted); overflow-wrap: anywhere; }
-      .facts { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-bottom: 88px; background: var(--tone); border-radius: var(--radius); }
-      .fact { padding: 22px 24px; border-radius: var(--radius); }
-      .fact strong { display: block; font-size: var(--heading); font-weight: 750; line-height: 1.08; letter-spacing: -.055em; }
-      .fact span { display: block; margin-top: 8px; font-size: var(--small); color: var(--muted); }
-      .fact:last-child { background: var(--accent); }
-      .fact:last-child span { color: var(--ink); }
-      .section { padding: 0 0 100px; }
-      .section-head { display: grid; grid-template-columns: 1.05fr .95fr; gap: 24px; align-items: end; margin-bottom: 28px; }
-      .section-head p { max-width: 43ch; justify-self: end; }
-      .steps { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
-      .step { position: relative; padding: 24px; min-height: 176px; border-radius: var(--radius); background: var(--tone); }
-      .step:nth-child(2) { background: var(--accent); }
-      .step:nth-child(3) { background: var(--ink); color: var(--reverse); }
-      .step h3 { margin: 0 0 12px; padding-right: 22px; }
-      .step p { max-width: 36ch; }
-      .step .arrow-icon { position: absolute; top: 24px; right: 24px; }
+    <link rel="stylesheet" href="site/styles.css" />
 
-      .architecture { margin: 20px 0 0; }
-      .diagram-frame { padding: 18px; background: var(--sheet); border-radius: var(--radius); }
-      .diagram-frame img { display: block; width: 100%; height: auto; }
-      figcaption { margin-top: 12px; font-size: var(--small); color: var(--muted); }
-      .mobile-diagram { display: none; }
-      .provider-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
-      .provider-intro { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 24px; background: var(--accent); border-radius: var(--radius); }
-      .provider-intro h2 { font-size: var(--heading); }
-      .provider-intro p { max-width: 38ch; }
-      .provider-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; min-width: 0; min-height: 152px; padding: 20px; border: 0; border-radius: var(--radius); background: var(--sheet); text-align: left; transition: background .2s ease; }
-      .provider-tile:hover { background: var(--tone); }
-      .provider-tile[aria-pressed="true"] { background: var(--accent); }
-      .provider-icon { display: block; width: 58px; height: 58px; padding: 10px; border-radius: 10px; background: #fff; }
-      .provider-name { display: block; font-size: var(--subheading); font-weight: 750; letter-spacing: -.04em; line-height: 1.2; overflow-wrap: anywhere; }
-      .provider-role { display: block; margin-top: 5px; font-size: var(--small); color: var(--muted); }
-      .provider-grid .text-link { padding: 16px; align-self: center; }
-      .contract-section { background: var(--sheet); border-radius: var(--radius); padding: clamp(22px, 3.5vw, 48px); }
-      .contract-section .section-head { margin-bottom: 24px; }
-      .contracts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-      .contract { min-width: 0; padding: 22px; border-radius: var(--radius); }
-      .contract h3 { color: var(--reverse); margin-bottom: 10px; }
-      .contract p { color: var(--reverse-muted); margin-bottom: 18px; font-size: var(--small); }
-      .contract pre { background: var(--code-bg); color: var(--reverse); border-radius: 8px; padding: 16px; }
-      .quick-start { display: grid; grid-template-columns: .9fr 1.1fr; gap: 48px; align-items: center; background: var(--tone); border-radius: var(--radius); padding: clamp(22px, 4vw, 54px); }
-      .quick-start p { margin: 18px 0; max-width: 39ch; }
-      .quick-start .text-link { margin-top: 12px; }
-      .install-panel { min-width: 0; border-radius: var(--radius); padding: 20px; }
-      .install-panel pre { padding: 8px 0 10px; color: var(--code-key); }
-      .install-panel .code-header { padding: 0; }
-      .install-panel p { color: var(--reverse-muted); font-size: var(--small); }
-      .closing { padding: 0 0 70px; display: flex; flex-wrap: wrap; gap: 22px; align-items: center; justify-content: space-between; }
-      .closing h2 { max-width: 16ch; }
-      .footer { background: var(--ink); color: var(--reverse); overflow: hidden; }
-      .footer .stripe { opacity: .95; }
-      .footer-inner { display: flex; justify-content: space-between; gap: 20px; padding: 34px 0 42px; align-items: center; flex-wrap: wrap; }
-      .footer .brand { font-size: 28px; }
-      .footer .brand img { width: 45px; height: 45px; }
-      .footer-meta { font-size: var(--small); color: var(--reverse-muted); margin-top: 10px; }
-      .footer-links { display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: var(--small); }
-      .footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-      @keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-      .hero-copy, .request-demo { animation: arrive .5s ease both; }
-      .motion-ready .enter { opacity: 0; transform: translateY(12px); transition: opacity .65s ease, transform .65s ease; }
-      .motion-ready .enter.is-visible, .motion-ready .enter:focus-within { opacity: 1; transform: none; }
-      .response.updated { animation: arrive .28s ease both; }
-      .request-demo { animation-delay: .08s; }
-      @media (max-width: 1000px) {
-        .hero { grid-template-columns: 1fr; }
-        .hero-copy { min-height: 280px; padding: 36px; }
-        .hero-links { padding: 0 36px 24px; }
-        .request-demo { padding: 28px; }
-        .request-demo pre { white-space: pre; overflow-wrap: normal; }
-        .section-head { align-items: start; }
-        .facts { margin-bottom: 68px; }
-        .section { padding-bottom: 68px; }
-        .provider-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
-        .provider-intro { grid-column: span 2; }
-        .quick-start { gap: 24px; }
-      }
-      @media (max-width: 680px) {
-        .contracts { grid-template-columns: 1fr; }
-        .contract { padding: 16px; }
-        .topbar { min-height: 70px; gap: 12px; }
-        .brand { font-size: 19px; gap: 8px; }
-        .brand img { width: 28px; height: 28px; }
-        .nav { gap: 10px; }
-        .nav a:not(.nav-github) { display: none; }
-        .nav-github { padding: 8px 12px; font-size: 13px; }
-        .hero { gap: 8px; padding: 8px 0 16px; }
-        .hero-copy { padding: 26px 20px; min-height: auto; }
-        .hero-copy p { margin-top: 18px; }
-        .hero-copy .button { margin-top: 20px; }
-        .hero-links { padding: 0 20px 20px; gap: 8px 16px; }
-        .request-demo { padding: 18px; gap: 14px; }
-        .demo-head { align-items: flex-start; flex-direction: column; gap: 4px; }
-        .request-demo pre { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .code-header { padding-inline: 12px; }
-        pre { padding-inline: 12px; }
-        .controls { gap: 8px; }
-        .control select { padding-inline: 7px; font-size: 14px; }
-        .requirements { min-height: auto; }
-        .facts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: 52px; }
-        .fact { padding: 18px; }
-        .section { padding-bottom: 52px; }
-        .section-head { grid-template-columns: 1fr; gap: 14px; margin-bottom: 20px; }
-        .section-head p { justify-self: start; }
-        .steps { grid-template-columns: 1fr; }
-        .step { min-height: auto; padding: 20px; }
-        .step .arrow-icon { transform: rotate(90deg); top: 20px; right: 20px; }
-        .architecture { margin-top: 12px; }
-        .diagram-frame { display: none; }
-        .mobile-diagram { display: grid; gap: 8px; padding: 16px; background: var(--sheet); border-radius: var(--radius); }
-        .mobile-diagram strong { font-size: var(--text); }
-        .mobile-diagram .chosen { display: flex; gap: 12px; align-items: center; padding: 12px; background: var(--accent); border-radius: 8px; }
-        .mobile-diagram p { font-size: var(--small); }
-        .provider-grid { grid-template-columns: 1fr; gap: 6px; }
-        .provider-intro { padding: 20px; grid-column: 1; gap: 10px; margin-bottom: 6px; }
-        .provider-tile { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 62px; gap: 14px; padding: 10px 14px; }
-        .provider-icon { width: 40px; height: 40px; padding: 6px; flex: 0 0 auto; }
-        .provider-tile > span { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
-        .provider-name { font-size: 18px; }
-        .provider-role { margin: 0; font-size: 13px; }
-        .provider-grid .text-link { padding: 8px; }
-        .quick-start { grid-template-columns: 1fr; gap: 20px; }
-        .install-panel { padding: 14px; }
-        .install-panel pre { font-size: 13px; }
-        .closing { padding-bottom: 46px; }
-        .footer-inner { flex-direction: column; align-items: flex-start; }
-      }
-      @media (prefers-color-scheme: dark) { .diagram-frame { color-scheme: dark; background: var(--ink); } }
-      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } .motion-ready .enter { opacity:1; transform:none; } }
-    </style>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -238,7 +22,7 @@
     <header class="wrap topbar">
       <a class="brand" href="#main" aria-label="SearchSuite home"><img src="favicon.svg" width="34" height="34" alt="" />SearchSuite</a>
       <nav class="nav" aria-label="Main navigation">
-        <a href="#architecture">Architecture</a><a href="#providers">Providers</a><a href="#quick-start">Quick start</a>
+        <a href="#quick-start">Get started</a><a href="#providers">Providers</a><a href="#reliability">Backups</a>
         <a class="nav-github" href="https://github.com/yugasun/SearchSuite">GitHub</a>
       </nav>
     </header>
@@ -247,51 +31,72 @@
         <div class="hero-card">
           <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
           <div class="hero-copy">
-            <h1 id="hero-title"><span>One API.</span><span>Your provider.</span></h1>
-            <p>A type-safe TypeScript SDK for search and page content. Switch providers without rewriting your integration.</p>
-            <a class="button" href="#quick-start">Install SearchSuite <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-down" /></svg></a>
+            <h1 id="hero-title"><span>One search.</span><span>Your choice.</span></h1>
+            <p>Web search and page content for your app or agent. Use the SDK or CLI. Start with one provider; add a backup when you need it.</p>
+            <a class="button" href="#quick-start">Get started <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-down" /></svg></a>
           </div>
-          <div class="hero-links"><span>MIT licensed</span><span>Node.js 24+</span><span>ESM only</span></div>
+          <div class="hero-links"><span>MIT licensed · Node.js 24+</span><a href="#agents">Install with an agent ↓</a></div>
         </div>
         <section id="demo" class="request-demo dark" aria-label="Interactive request example" tabindex="-1">
-          <div class="demo-head"><strong>Build a request</strong><span class="demo-note">Local preview · no API calls</span></div>
+          <div class="demo-head"><strong>Make it your request.</strong><span class="demo-note">Example builder · no API calls</span></div>
+          <div class="interface-picker" role="group" aria-label="Example interface" data-ui>
+            <button type="button" data-interface="sdk" aria-pressed="true">TypeScript</button>
+            <button type="button" data-interface="cli" aria-pressed="false">CLI</button>
+          </div>
           <div class="controls" data-ui>
             <label class="control">Provider<select id="demo-provider" aria-label="Provider" aria-describedby="demo-requirements">
               <option value="baidu">Baidu</option><option value="doubao">Doubao</option><option value="tavily" selected>Tavily</option><option value="exa">Exa</option><option value="serper">Serper</option><option value="deepseek">DeepSeek</option><option value="zhipu">Zhipu</option><option value="bocha">Bocha</option><option value="alibaba">Alibaba</option><option value="anysearch">AnySearch</option><option value="tinyfish">TinyFish</option>
             </select></label>
-            <label class="control">Operation<select id="demo-operation" aria-label="Operation" aria-describedby="demo-requirements"><option value="search">Search the web</option><option value="fetch">Fetch page content</option></select></label>
+            <label class="control">Operation<select id="demo-operation" aria-label="Operation" aria-describedby="demo-requirements"><option value="search">Search the web</option><option value="fetch">Fetch page content</option><option value="backup">Search with a backup</option></select></label>
+            <label class="control backup-control" hidden>Backup provider<select id="demo-backup" aria-label="Backup provider" aria-describedby="demo-requirements"><option value="tinyfish">TinyFish</option></select></label>
           </div>
+          <p id="demo-requirements" class="requirements" aria-live="polite">Set TAVILY_API_KEY in your Node.js environment to run this example.</p>
+          <a id="demo-setup" class="demo-setup" href="#quick-start">Credential setup and installation ↓</a>
           <div class="code-panel" data-ui>
-            <div class="code-header"><span id="request-filename">search.ts</span><button class="copy-button" type="button" aria-live="polite" data-copy="request-code">Copy TypeScript</button></div>
-            <pre><code id="request-code"><span class="code-key">import</span> { SearchSuite } <span class="code-key">from</span> <span class="code-string">'searchsuite'</span>
+            <div class="code-header"><span id="request-filename">search.ts</span><button id="request-copy" class="copy-button" type="button" aria-live="polite" data-copy="request-code">Copy TypeScript</button></div>
+            <pre><code id="request-code">import { SearchSuite } from 'searchsuite'
 
-<span class="code-key">const</span> client = <span class="code-key">new</span> SearchSuite()
-<span class="code-key">const</span> response = <span class="code-key">await</span> client.search({
-  provider: <span class="code-string">'tavily'</span>,
-  query: <span class="code-string">'Node.js documentation'</span>,
+const client = new SearchSuite()
+const response = await client.search({
+  engine: 'tavily:basic',
+  query: 'Node.js documentation',
   maxResults: 5,
 })
 console.log(response.results)</code></pre>
           </div>
-          <div class="response" data-ui>
-            <div class="response-title"><strong>Normalized response</strong><span>Example fields</span></div>
-            <pre><code id="response-code">{
-  provider: 'tavily',
-  results: [
-    { title: 'Node.js', url: 'https://nodejs.org/' }
-  ]
-}</code></pre>
-          </div>
-          <p id="demo-requirements" class="requirements" aria-live="polite">Set TAVILY_API_KEY in your Node.js environment to run this example.</p>
+          <details class="response-panel" data-ui><summary>View response excerpt <span>Illustrative · not live</span></summary><pre id="response-code">{
+  "provider": "tavily",
+  "engine": "tavily:basic",
+  "results": [{ "title": "Node.js documentation",
+    "url": "https://nodejs.org/en/learn" }]
+}</pre></details>
           <noscript><p class="demo-note">Enable JavaScript to change providers and generate examples. The Tavily example can be copied manually.</p></noscript>
         </section>
       </section>
-      <div class="wrap facts enter" aria-label="SDK facts">
+      <div class="wrap facts enter" aria-label="SearchSuite at a glance">
         <div class="fact"><strong>11</strong><span>Search providers</span></div>
         <div class="fact"><strong>5</strong><span>Content providers</span></div>
-        <div class="fact"><strong>0</strong><span>Runtime dependencies</span></div>
-        <div class="fact"><strong>1</strong><span>Upstream request per direct call</span></div>
+        <div class="fact"><strong>0</strong><span>SDK runtime dependencies</span></div>
+        <div class="fact"><strong>2</strong><span>Interfaces: SDK + CLI</span></div>
       </div>
+      <section id="reliability" class="wrap section reliability" aria-labelledby="reliability-title">
+        <div class="reliability-copy enter">
+          <h2 id="reliability-title">A backup plan.<br />Not a guessing game.</h2>
+          <p>Your first choice stays first. Add the providers you trust in priority order, with one timeout budget for the whole search.</p>
+          <p>Try the next route on a rate limit, retryable failure, timeout or quota exhaustion. A successful response—even an empty one—stops the search. Authentication, invalid input and cancellation stop it too.</p>
+          <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/routing.md">Read the failover rules <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a>
+        </div>
+        <div class="route-plan enter">
+          <h3>You set the order.</h3>
+          <ol class="route-list">
+            <li><div><strong>Tavily</strong><p>Your primary. Always tried first.</p></div></li>
+            <li><div><strong>TinyFish</strong><p>Next, only if an eligible failure occurs.</p></div></li>
+            <li><div><strong>Exa</strong><p>The final route in this example.</p></div></li>
+          </ol>
+          <p class="route-footnote">Sequential attempts. Up to 8 routes. Actual request counts in every routing trace.</p>
+          <button class="button" id="try-backups" type="button">Build a backup example <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></button>
+        </div>
+      </section>
       <section id="architecture" class="wrap section" aria-labelledby="architecture-title">
         <div class="section-head enter"><h2 id="architecture-title">One explicit request.</h2><p>Direct calls select one provider. For reliability, configure an ordered list of backups with <a href="https://github.com/yugasun/SearchSuite/blob/main/docs/routing.md">SearchRouter</a>. No parallel requests or hidden retries.</p></div>
         <div class="steps">
@@ -347,119 +152,50 @@ console.log(response.results)</code></pre>
         </div>
       </section>
       <section id="quick-start" class="wrap section" aria-labelledby="quick-title">
-        <div class="quick-start">
-          <div class="enter"><h2 id="quick-title">Install or search directly.</h2><p>Configure your provider's API key. Use the SDK in a Node.js 24+ ESM project, or run the CLI directly with npx.</p><a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md">Read the getting started guide <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a></div>
-          <div class="install-panel dark enter" data-ui><div class="code-header"><span>Install SDK</span><button class="copy-button" type="button" aria-live="polite" data-copy="install-code">Copy command</button></div><pre><code id="install-code">npm install searchsuite</code></pre><div class="code-header"><span>CLI</span><button class="copy-button" type="button" aria-live="polite" data-copy="cli-code">Copy command</button></div><pre><code id="cli-code">npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5</code></pre><p>Zero runtime dependencies. Native fetch and AbortSignal.</p><a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md">Explore CLI commands <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a></div>
+        <div class="section-head enter"><h2 id="quick-title">Two ways in.<br />The same search.</h2><p>Keep the SDK in your application, or let a terminal command do the work. Both use your own provider credentials.</p></div>
+        <div class="install-grid">
+          <article class="install-path enter">
+            <h3>Build with TypeScript.</h3><p>Install the zero-dependency SDK. Choose an engine and let TypeScript guide your provider options.</p>
+            <div class="install-line" data-ui><code id="install-code">npm install searchsuite</code><button class="copy-button" type="button" aria-live="polite" data-copy="install-code">Copy install</button></div>
+            <p class="setup-note">Node.js 24+ · ESM only. The SDK reads environment variables; use <code>node --env-file=.env</code> to load a local file.</p>
+            <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md">SDK getting started ↗</a>
+          </article>
+          <article class="install-path enter">
+            <h3>Work from the terminal.</h3><p>Search, fetch page content and configure ordered backups directly with <code>@searchsuite/cli</code>. No application code needed.</p>
+            <div class="install-line" data-ui><code id="cli-command-code">npx @searchsuite/cli search "Node.js documentation" --provider tavily --max-results 5</code><button class="copy-button" type="button" aria-live="polite" data-copy="cli-command-code">Copy command</button></div>
+            <p class="setup-note">Node.js 24+ · Uses your provider credentials and returns JSON by default.</p>
+            <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md">Explore CLI commands ↗</a>
+          </article>
         </div>
+        <div class="setup-strip enter">
+          <div><h3>Your keys. Your providers.</h3><p>The CLI reads the current directory’s <code>.env</code>. Explicit arguments take priority over command defaults, then the first eligible configured provider. Backups are always explicit.</p></div>
+          <div class="code-panel" data-ui><div class="code-header"><span>.env · example configuration</span><button class="copy-button" type="button" aria-live="polite" data-copy="env-code">Copy configuration</button></div><pre><code id="env-code">TAVILY_API_KEY=&lt;your-api-key&gt;
+SEARCHSUITE_ENGINE=tavily:basic
+SEARCHSUITE_FETCH_PROVIDER=tavily</code></pre></div>
+        </div>
+        <div class="onboarding-line enter"><p>Need an API key? Get official setup instructions and optionally open the provider’s key page. No key storage or automatic login.</p><div class="install-line" data-ui><code id="auth-code">npx @searchsuite/cli auth tavily --open</code><button class="copy-button" type="button" aria-live="polite" data-copy="auth-code">Copy setup command</button></div></div>
       </section>
-      <div class="wrap closing enter"><h2>Keep the interface.<br />Choose the provider.</h2><a class="button" href="https://www.npmjs.com/package/searchsuite">View on npm <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a></div>
+      <section id="agents" class="wrap section agent-section" aria-labelledby="agent-title">
+        <div class="section-head enter"><h2 id="agent-title">Fits your agent.<br />Stays your choice.</h2><p>A reusable <a href="https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md">SearchSuite skill</a> gives shell-capable agents the CLI workflow. Or call the SDK from your own tools—no agent framework dependency.</p></div>
+        <div class="agent-install dark enter">
+          <div class="agent-install-copy"><h3>Let your agent set it up.</h3><p>Copy this prompt into your coding agent to install SearchSuite as a reusable search skill.</p></div>
+          <div class="code-panel" data-ui>
+            <div class="code-header"><span>Installation prompt</span><button class="copy-button" type="button" aria-live="polite" data-copy="agent-prompt">Copy prompt</button></div>
+            <p id="agent-prompt" class="prompt-text">Install SearchSuite for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md. Install the skill in your supported skill directory and set up the published @searchsuite/cli package. Check Node.js 24+ and run npx @searchsuite/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.</p>
+          </div>
+        </div>
+        <dl class="agent-contract enter">
+          <div><dt>Machine-readable output</dt><dd>Normalized JSON on stdout. Safe diagnostics on stderr. Provider raw payloads stay out of CLI output.</dd></div>
+          <div><dt>Predictable execution</dt><dd>Explicit providers and backups, strict capability validation, bounded timeouts and cooperative cancellation.</dd></div>
+          <div><dt>Clear next steps</dt><dd>Stable exit statuses and official setup guidance help your agent handle a missing key or an invalid request.</dd></div>
+        </dl>
+      </section>
+      <div class="wrap closing enter"><h2>One provider.<br />Your backup plan.</h2><a class="button" href="#quick-start">Start with SearchSuite <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a></div>
     </main>
     <footer class="footer dark">
       <div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="wrap footer-inner"><div><a class="brand" href="#main"><img src="favicon.svg" width="45" height="45" alt="" />SearchSuite</a><p class="footer-meta">Open source · MIT License · © 2026</p></div><div class="footer-links"><a href="https://github.com/yugasun/SearchSuite">GitHub</a><a href="https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md">Provider guide</a><a href="https://github.com/yugasun/SearchSuite/blob/main/README.md">English docs</a><a href="https://github.com/yugasun/SearchSuite/blob/main/README.zh-CN.md">中文文档</a></div></div>
+      <div class="wrap footer-inner"><div><a class="brand" href="#main"><img src="favicon.svg" width="45" height="45" alt="" />SearchSuite</a><p class="footer-meta">Open source · MIT License · © 2026</p></div><div class="footer-links"><a href="https://github.com/yugasun/SearchSuite">GitHub</a><a href="https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md">Provider guide</a><a href="https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md">CLI guide</a><a href="https://github.com/yugasun/SearchSuite/blob/main/README.md">English docs</a><a href="https://github.com/yugasun/SearchSuite/blob/main/README.zh-CN.md">中文文档</a></div></div>
     </footer>
-    <script>
-      const providers = {
-        baidu: { env: 'BAIDU_API_KEY' }, doubao: { env: 'DOUBAO_API_KEY' },
-        tavily: { env: 'TAVILY_API_KEY', fetch: true }, exa: { env: 'EXA_API_KEY', fetch: true },
-        serper: { env: 'SERPER_API_KEY' }, deepseek: { env: 'DEEPSEEK_API_KEY', fetch: true },
-        zhipu: { env: 'ZHIPU_API_KEY', fetch: true }, bocha: { env: 'BOCHA_API_KEY' },
-        alibaba: { env: 'DASHSCOPE_API_KEY' }, anysearch: { env: 'ANYSEARCH_API_KEY' },
-        tinyfish: { env: 'TINYFISH_API_KEY', fetch: true },
-      }
-      const provider = document.querySelector('#demo-provider')
-      const operation = document.querySelector('#demo-operation')
-      const requestCode = document.querySelector('#request-code')
-      const responseCode = document.querySelector('#response-code')
-      const requirements = document.querySelector('#demo-requirements')
-      const tiles = [...document.querySelectorAll('.provider-tile')]
-      function highlight(element, text) {
-        element.replaceChildren()
-        const tokens = /('[^'\n]*'|\b(?:import|from|const|new|await)\b)/g
-        let end = 0
-        for (const match of text.matchAll(tokens)) {
-          element.append(text.slice(end, match.index))
-          const span = document.createElement('span')
-          span.className = match[0].startsWith("'") ? 'code-string' : 'code-key'
-          span.textContent = match[0]
-          element.append(span)
-          end = match.index + match[0].length
-        }
-        element.append(text.slice(end))
-      }
-      function updateExample() {
-        const id = provider.value
-        const capabilities = providers[id]
-        const fetchOption = operation.querySelector('option[value="fetch"]')
-        fetchOption.disabled = !capabilities.fetch
-        if (fetchOption.disabled) operation.value = 'search'
-        const fetching = operation.value === 'fetch'
-        document.querySelector('#request-filename').textContent = `${operation.value}.ts`
-        const initialization = id === 'alibaba'
-          ? "new SearchSuite({\n  providers: {\n    alibaba: { baseUrl: 'https://dashscope.aliyuncs.com' },\n  },\n})"
-          : 'new SearchSuite()'
-        const params = fetching
-          ? "  url: 'https://example.com/',"
-          : "  query: 'Node.js documentation',\n  maxResults: 5,"
-        highlight(requestCode, `import { SearchSuite } from 'searchsuite'\n\nconst client = ${initialization}\nconst response = await client.${operation.value}({\n  provider: '${id}',\n${params}\n})\nconsole.log(response.${fetching ? 'body.content' : 'results'})`)
-        highlight(responseCode, fetching
-          ? `{\n  provider: '${id}',\n  statusCode: 200,\n  body: { kind: 'text', content: 'Example Domain' }\n}`
-          : `{\n  provider: '${id}',\n  results: [\n    { title: 'Node.js', url: 'https://nodejs.org/' }\n  ]\n}`)
-        requirements.textContent = id === 'anysearch'
-          ? 'Optional: set ANYSEARCH_API_KEY for authenticated requests; anonymous quota is also supported.'
-          : id === 'alibaba'
-            ? 'Set DASHSCOPE_API_KEY and use the base URL for your Model Studio workspace.'
-            : `Set ${capabilities.env} in your Node.js environment to run this example.${capabilities.fetch ? '' : ' This provider supports search only.'}`
-        tiles.forEach(tile => tile.setAttribute('aria-pressed', String(tile.dataset.provider === id)))
-      }
-      function onSelectionChange() {
-        updateExample()
-        const response = responseCode.closest('.response')
-        response.classList.remove('updated')
-        requestAnimationFrame(() => response.classList.add('updated'))
-      }
-      provider.addEventListener('change', onSelectionChange)
-      operation.addEventListener('change', onSelectionChange)
-      tiles.forEach(tile => tile.addEventListener('click', () => {
-        provider.value = tile.dataset.provider
-        onSelectionChange()
-        provider.focus({ preventScroll: true })
-        document.querySelector('#demo').scrollIntoView({ block: 'start' })
-      }))
-      updateExample()
-      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const observer = new IntersectionObserver(entries => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-visible')
-              observer.unobserve(entry.target)
-            }
-          }
-        }, { threshold: 0.05 })
-        document.documentElement.classList.add('motion-ready')
-        document.querySelectorAll('.enter').forEach(element => observer.observe(element))
-      }
-      document.querySelectorAll('[data-copy]').forEach(button => {
-        const label = button.textContent
-        let reset
-        button.addEventListener('click', async () => {
-          const code = document.getElementById(button.dataset.copy)
-          try {
-            await navigator.clipboard.writeText(code.textContent)
-            button.textContent = 'Copied'
-          } catch {
-            // A local or restricted browser may not expose clipboard access.
-            const range = document.createRange()
-            range.selectNodeContents(code)
-            const selection = window.getSelection()
-            selection.removeAllRanges()
-            selection.addRange(range)
-            button.textContent = 'Selected — copy manually'
-          }
-          window.clearTimeout(reset)
-          reset = window.setTimeout(() => { button.textContent = label }, 2400)
-        })
-      })
-    </script>
+    <script src="site/main.js" defer></script>
   </body>
 </html>

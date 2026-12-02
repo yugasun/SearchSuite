@@ -1,6 +1,6 @@
 # searchsuite
 
-[English](README.md) · [项目主页](https://github.com/yugasun/SearchSuite) · [开发文档](https://github.com/yugasun/SearchSuite/blob/main/docs/README.md)
+[English](README.md) · [项目主页](https://github.com/yugasun/SearchSuite) · [交互式代码示例](https://searchsuite.vercel.app/#demo) · [开发文档](https://github.com/yugasun/SearchSuite/blob/main/docs/README.md)
 
 [![npm](https://img.shields.io/npm/v/searchsuite)](https://www.npmjs.com/package/searchsuite)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
@@ -101,7 +101,7 @@ console.log(providerCatalog.map(({ id, engines, fetch }) => ({ id, engines, fetc
 - [API 参考](https://github.com/yugasun/SearchSuite/blob/main/docs/api-reference.md)
 - [Provider 指南](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md)
 - [主备路由](https://github.com/yugasun/SearchSuite/blob/main/docs/routing.md)
-- [独立 CLI](https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md)
+- [独立 CLI](https://github.com/yugasun/SearchSuite/tree/main/packages/cli)
 - [示例代码](https://github.com/yugasun/SearchSuite/tree/main/examples)
 
 [MIT License](LICENSE)

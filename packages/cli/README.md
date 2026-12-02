@@ -1,17 +1,19 @@
 # @searchsuite/cli
 
-[SearchSuite](https://github.com/yugasun/SearchSuite) · [CLI guide](https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md) · [Agent skill](https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md)
+[SearchSuite](https://github.com/yugasun/SearchSuite) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [CLI guide](https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md) · [Agent skill](https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md)
 
 Web search, ordered backups and page-content retrieval from the terminal. Built on Commander and the `searchsuite` SDK, with normalized JSON output for scripts and AI agents. Requires Node.js 24+.
 
 ## Quick start
 
-Discover providers and their official API key setup pages:
+Run directly with npx, without a global installation:
 
 ```sh
 npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --open --format text
+npx @searchsuite/cli auth tavily --format text
 ```
+
+These commands list supported providers and show official API key setup pages without making provider requests. Add `--open` to `auth` to request a browser launch; credential status only reflects local configuration, not actual key validity.
 
 Set a credential in your environment or in `.env` in the current directory:
 
@@ -20,37 +22,37 @@ TAVILY_API_KEY=<your-api-key>
 ```
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --max-results 5
+npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5
 ```
 
-To use the shorter command name, install globally:
+Alternatively, install globally with `npm install -g @searchsuite/cli` and run `searchsuite`.
 
-```sh
-npm install -g @searchsuite/cli
-searchsuite --help
-```
+The [interactive snippet builder](https://searchsuite.vercel.app/#demo) generates CLI or TypeScript examples locally in your browser without API keys or provider requests.
 
 ## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `searchsuite search <query...>` | Search with a provider or explicit engine; optionally configure ordered backups |
-| `searchsuite fetch <url>` | Retrieve page content from one provider |
-| `searchsuite providers` | List supported providers, setup URLs and local credential status |
-| `searchsuite auth <provider> --open` | Open the official API key setup page; does not log in or store credentials |
+| `search <query...>` | Search with a provider or explicit engine; optionally configure ordered backups |
+| `fetch <url>` | Retrieve page content from one provider |
+| `providers` | List supported providers, setup URLs and local credential status |
+| `auth <provider> [--open]` | Show official API key setup guidance or request a browser launch; does not log in or store credentials |
 
 Use `--help` on any command for available options.
 
 ```sh
 # Explicit mode
-searchsuite search Node.js documentation --engine tavily:advanced
+npx @searchsuite/cli search Node.js documentation --engine tavily:advanced
 
 # Ordered backups (configure credentials for each provider)
-searchsuite search Node.js documentation --provider tavily --backup exa:neural --timeout-ms 15000
+npx @searchsuite/cli search Node.js documentation --provider tavily \
+  --backup tinyfish --backup exa:neural --timeout-ms 15000
 
 # Retrieve page content
-searchsuite fetch https://nodejs.org/en/learn --provider tavily --format text
+npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tavily --format text
 ```
+
+Only `--backup` enables failover. Routes run sequentially, at most eight in total, within the shared timeout. Rate limits, retryable unavailable errors, per-attempt timeouts and quota exhaustion may trigger the next route. Success (including empty results), authentication, validation errors and caller cancellation stop execution. There are no implicit backups or same-route retries.
 
 ## Provider selection and credentials
 
@@ -60,11 +62,19 @@ searchsuite fetch https://nodejs.org/en/learn --provider tavily --format text
 
 The CLI reads recognized settings from `.env` in the current directory; existing environment variables take precedence. `--api-key` can override the selected primary provider credential when a selector is given, but environment credentials are recommended to avoid exposing keys in shell history. Backups are never inferred from configured credentials. AnySearch supports anonymous search only when selected explicitly.
 
-Search is supported by eleven providers; fetch is supported by Tavily, Exa, DeepSeek, Zhipu and TinyFish. See the [provider guide](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md) for credentials, engines and capabilities.
+Search is supported by eleven providers; fetch is supported by Tavily, Exa, DeepSeek, Zhipu and TinyFish. Alibaba additionally requires `SEARCHSUITE_ALIBABA_BASE_URL`, the workspace origin. See the [provider guide](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md) for credentials, engines and capabilities.
+
+## Install with an agent
+
+Copy this prompt into your coding agent:
+
+```text
+Install SearchSuite for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md. Install the skill in your supported skill directory and set up the published @searchsuite/cli package. Check Node.js 24+ and run npx @searchsuite/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
+```
 
 ## Output and exit status
 
-The default output is normalized JSON on stdout, without `raw` provider data; diagnostics go to stderr. Use `--format text` for human-readable output. Capabilities are validated strictly.
+For scripts and agents, keep the default JSON output: one normalized object on stdout on success, without `raw` provider data, with configured API keys redacted. Warnings and safe diagnostic objects go to stderr; check the exit status before consuming results. `routing.attempts` and `routing.requestCount` expose ordered attempts and actual request counts when backups are configured. Use `--format text` for human-readable output. Capabilities are validated strictly; cancellation never triggers failover.
 
 | Exit status | Meaning |
 | --- | --- |
