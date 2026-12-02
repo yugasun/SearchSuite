@@ -64,6 +64,16 @@ export type {
 } from './types.js'
 export type { ProviderCapabilities } from './capabilities.js'
 export { SearchSuite } from './client.js'
+export { SearchRouter } from './router.js'
+export type {
+  RoutedSearchRequest,
+  RoutedSearchResponse,
+  RouteAttempt,
+  SearchExecutionOptions,
+  SearchRoute,
+  SearchRouteDecision,
+  SearchRouterOptions,
+} from './router.js'
 export {
   AuthenticationError,
   ConfigurationError,
@@ -74,6 +84,7 @@ export {
   QuotaExceededError,
   RateLimitError,
   SearchAbortedError,
+  SearchRoutingError,
   SearchSuiteError,
   SearchTimeoutError,
   UnsupportedCapabilityError,

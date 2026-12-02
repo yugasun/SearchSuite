@@ -1,16 +1,16 @@
 # Roadmap
 
-SearchSuite v0.1 is implemented locally and remains pre-release. This roadmap
-describes possible directions, not commitments, dates, or reserved public APIs.
+This roadmap distinguishes implemented behavior from possible directions.
+Future items are not commitments, dates, or reserved public APIs.
 
-## Current: prepare v0.1 for release
+## Current: maintain release readiness
 
 The repository already contains the framework-independent TypeScript SDK, eleven
 search provider adapters, typed Provider options, normalized results, structured errors,
 cancellation, offline tests, credential-gated live tests, examples, and an ESM
 build.
 
-Release readiness still requires:
+Release validation includes:
 
 - complete the public documentation and community-file review;
 - run the full offline quality suite on Node.js 24;
@@ -18,9 +18,6 @@ Release readiness still requires:
 - install that tarball in a clean Node.js 24 ESM and TypeScript consumer;
 - confirm repository security and release settings;
 - publish to npm and verify installation from the registry.
-
-Until those checks and publication are complete, documentation should describe
-v0.1 as locally testable rather than generally available.
 
 ## Later: provider coverage and portability
 
@@ -39,15 +36,29 @@ Possible work includes:
 Each addition must preserve thin adapters, explicit lazy registration, offline
 tests, and zero core routing behavior.
 
-## Later: optional operational and routing layer
+## Implemented: optional ordered search failover
 
-Applications may eventually need retry policies, fallback, multi-key handling,
-quota awareness, or cost and quality selection. If implemented, these belong in
-an optional layer above the single-provider SDK contract. The adapter core
-should remain deterministic: one selected Provider and one provider request.
+The [SearchRouter](routing.md) tries configured routes in priority order, once
+per route ID, up to `maxAttempts` (integer 1–8, default number of routes).
+Multiple routes enable sequential failover by default; `maxAttempts: 1` disables
+backup attempts. Eligible failures are rate limits, retryable unavailable
+errors, timeouts, and quota exhaustion (configurable). Success (including empty
+results), authentication, invalid input/configuration, unsupported capabilities,
+and caller cancellation stop. Every attempt strictly preserves common request
+capabilities, irrespective of client mode. There are no same-route retries or
+parallel attempts.
 
-An operational layer must expose request-count and selection behavior rather
-than hiding it inside adapters. It is not part of v0.1.
+Core search supports a per-call `timeoutMs` override. For routed searches it
+sets the total deadline, defaulting to the client timeout; each attempt receives
+an equal share of remaining total time among remaining allowed attempts unless
+an explicit per-attempt cap is set. Core fetch timeout is unchanged. Routing
+traces expose actual fetch counts on routed responses and delegated SDK errors.
+
+## Out of scope: operational routing
+
+Selection policies, passive health tracking, cooldowns, multi-key handling, and
+cost/latency/quality selection are outside the router scope. Adapters retain one
+selected provider and at most one upstream request per delegated call.
 
 ## Later: composition
 

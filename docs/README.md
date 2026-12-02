@@ -11,6 +11,8 @@ Doubao, Tavily, Exa, and Serper through one typed search API.
   provider options, limits, and the capability matrix.
 - [API reference](api-reference.md) — use the public request, response, warning,
   error, timeout, and cancellation contracts.
+- [Reliable search](routing.md) — configure ordered primary and backup engines,
+  timeout budgets, and read failover diagnostics.
 
 ## Contribute and maintain
 

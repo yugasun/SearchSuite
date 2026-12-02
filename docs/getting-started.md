@@ -3,9 +3,6 @@
 SearchSuite requires Node.js 24 or newer and an ESM application. It does not
 provide CommonJS or `require()` exports.
 
-> **Pre-release status:** SearchSuite v0.1 is being prepared for its first npm
-> release. Once published, install it with `npm install searchsuite`.
-
 ## Installation
 
 ```sh
@@ -57,6 +54,41 @@ details.
 For a first search without an API key, use
 `new SearchSuite().search({ provider: 'anysearch', query: 'Node.js ESM' })`.
 AnySearch applies its daily anonymous quota when no key is set.
+
+## Optional ordered search failover
+
+Pass your configured client to `SearchRouter` and list the primary and backup
+routes in priority order:
+
+```ts
+import { SearchRouter, SearchSuite } from 'searchsuite'
+
+const router = new SearchRouter({
+  client: new SearchSuite(),
+  routes: [
+    { provider: 'tavily' },
+    { provider: 'tinyfish' },
+  ],
+})
+
+const response = await router.search({ query: 'TypeScript documentation', maxResults: 5 })
+console.log(response.routing, response.results)
+```
+
+Configure credentials for both providers. The router tries the next route only
+on eligible failures: rate limits, retryable unavailable errors, timeouts, and
+quota exhaustion. Authentication, invalid input or configuration, unsupported
+capabilities, caller cancellation, and success (even empty results) stop.
+All routed attempts enforce strict capability validation.
+
+The default attempt limit is the number of configured routes; set
+`execution: { maxAttempts: 1 }` to disable backup attempts. By default the
+remaining total timeout is divided among remaining allowed attempts (e.g. the
+primary gets up to 15 seconds with two routes and a 30-second budget). Set
+`execution.perAttemptTimeoutMs` for a fixed per-attempt cap or request
+`timeoutMs` to override the total budget. The response and routed SDK errors
+include routing diagnostics with attempted routes and actual request counts.
+See the [ordered failover guide](routing.md) for configuration and error policy.
 
 ## Use a `.env` file locally
 
@@ -115,12 +147,14 @@ is available. See [Providers](providers.md) for defaults and typed
   environment variable and the field-level precedence above.
 - `AuthenticationError`: the upstream service returned HTTP 401 or 403. Verify
   the key, account permissions, and access to the selected product or engine.
-- `RateLimitError`: the upstream service returned HTTP 429. SearchSuite marks the
-  error retryable but v0.1 does not retry automatically; wait or manage the
-  provider limit in application code.
+- `RateLimitError`: the upstream service returned HTTP 429. Core calls do not
+  retry; an optional router may try the next configured route.
 - `SearchTimeoutError`: the SDK deadline expired or the provider returned HTTP
-  408. Increase `new SearchSuite({ timeoutMs: ... })` only after checking network
-  and provider latency. The default SDK deadline is 30 seconds.
+  408. Search requests accept a positive finite `timeoutMs` override on both
+  provider and engine forms. Otherwise the client timeout applies (30 seconds
+  by default). For routed searches this is the total budget, shared among
+  remaining allowed attempts by default; an explicit `perAttemptTimeoutMs`
+  caps each attempt. Core `fetch()` timeout is unchanged.
 
 Errors expose safe metadata such as `code`, `provider`, `engine`, `statusCode`,
 and `retryable`. Do not publish full upstream payloads without reviewing them.
