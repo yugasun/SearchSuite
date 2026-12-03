@@ -3,7 +3,7 @@ import type { ProviderCapabilities } from './capabilities.js'
 import {
   ConfigurationError,
   ProviderUnavailableError,
-  SearchSuiteError,
+  SeekAgentError,
   UnsupportedCapabilityError,
 } from './errors.js'
 import { parseEngine } from './internal/engine.js'
@@ -26,7 +26,7 @@ import type {
   SearchRequest,
   SearchResponse,
   SearchResponseFor,
-  SearchSuiteOptions,
+  SeekAgentOptions,
   SearchWarning,
   UnsupportedParamMode,
 } from './types.js'
@@ -55,7 +55,7 @@ function applyCapabilityPolicy<E extends SearchEngine>(
   request: NormalizedSearchRequest<E>,
   provider: SearchProvider,
   mode: UnsupportedParamMode,
-  onWarning: SearchSuiteOptions['onWarning'],
+  onWarning: SeekAgentOptions['onWarning'],
 ): NormalizedSearchRequest<E> {
   const checks: Array<[keyof ProviderCapabilities, keyof NormalizedSearchRequest<E>]> = [
     ['includeDomains', 'includeDomains'],
@@ -82,26 +82,26 @@ function applyCapabilityPolicy<E extends SearchEngine>(
   return output
 }
 
-function isSearchSuiteError(error: unknown): error is SearchSuiteError {
-  return error instanceof SearchSuiteError
+function isSeekAgentError(error: unknown): error is SeekAgentError {
+  return error instanceof SeekAgentError
 }
 
-export class SearchSuite {
+export class SeekAgent {
   private readonly timeoutMs: number
   private readonly unsupportedParamMode: UnsupportedParamMode
-  private readonly onWarning: SearchSuiteOptions['onWarning']
+  private readonly onWarning: SeekAgentOptions['onWarning']
   private readonly fetcher: typeof globalThis.fetch
   private readonly routeRequestObserver = new AsyncLocalStorage<(() => void) | undefined>()
   private readonly observedFetch: typeof globalThis.fetch = (...args) => {
     this.routeRequestObserver.getStore()?.()
     return this.fetcher(...args)
   }
-  private readonly providers: SearchSuiteOptions['providers']
+  private readonly providers: SeekAgentOptions['providers']
   private readonly registry: ProviderRegistry
   private readonly fetchRegistry: FetchProviderRegistry
 
   constructor(
-    options: SearchSuiteOptions = {},
+    options: SeekAgentOptions = {},
     registry: ProviderRegistry = createProviderRegistry(),
     fetchRegistry: FetchProviderRegistry = createFetchProviderRegistry(),
   ) {
@@ -188,7 +188,7 @@ export class SearchSuite {
       }
     } catch (error) {
       const source = combined.source()
-      if (isSearchSuiteError(error) && ((source === 'caller' && error.code === 'SEARCH_ABORTED') || (source === 'timeout' && error.code === 'SEARCH_TIMEOUT'))) throw error
+      if (isSeekAgentError(error) && ((source === 'caller' && error.code === 'SEARCH_ABORTED') || (source === 'timeout' && error.code === 'SEARCH_TIMEOUT'))) throw error
       combined.throwIfAborted()
       throw error
     } finally {
@@ -224,7 +224,7 @@ export class SearchSuite {
         latencyMs: Math.max(0, Math.round(performance.now() - started)),
       } as FetchResponse<P>
     } catch (error) {
-      if (combined.source() !== undefined && !isSearchSuiteError(error)) {
+      if (combined.source() !== undefined && !isSeekAgentError(error)) {
         throw new ProviderUnavailableError('Fetch provider request failed', {
           provider,
           operation: 'fetch',

@@ -1,26 +1,28 @@
 # Getting started
 
-SearchSuite requires Node.js 24 or newer. SDK consumers use ESM; it does not
+SeekAgent requires Node.js 24 or newer. SDK consumers use ESM; it does not
 provide CommonJS or `require()` exports. The CLI runs without an application.
+
+> **Migration:** If you are moving from SearchSuite, see the [migration note in the project README](../README.md) for the new package names, SDK class names, and CLI environment variables.
 
 ## Installation
 
 ```sh
-npm install searchsuite
+npm install @seekagent/sdk
 ```
 
 To run a search from the terminal without writing SDK code, discover providers
 and open an official API key setup page if needed:
 
 ```sh
-npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --open --format text
+npx @seekagent/cli providers --format text
+npx @seekagent/cli auth tavily --open --format text
 ```
 
 Configure a provider credential as described below and use:
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5
+npx @seekagent/cli search Node.js documentation --provider tavily --max-results 5
 ```
 
 Without `--provider` or a configured default, the CLI selects the first eligible keyed search provider in the catalog order.
@@ -28,7 +30,7 @@ See the [CLI guide](cli.md) for selection, backups, fetch, and output formats.
 
 ## Configure a provider
 
-SearchSuite resolves credentials when a provider is first used:
+SeekAgent resolves credentials when a provider is first used:
 
 | Provider | Environment variables, in lookup order |
 | --- | --- |
@@ -55,9 +57,9 @@ For example, an explicit `providers.tavily.apiKey` overrides
 Tavily default endpoint:
 
 ```js
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite({
+const client = new SeekAgent({
   providers: {
     tavily: {
       apiKey: '<server-side-api-key>',
@@ -73,11 +75,11 @@ default `model`. See the [provider guide](providers.md) for those provider-speci
 details.
 
 For a first search without an API key, use
-`new SearchSuite().search({ provider: 'anysearch', query: 'Node.js ESM' })`.
+`new SeekAgent().search({ provider: 'anysearch', query: 'Node.js ESM' })`.
 AnySearch applies its daily anonymous quota when no key is set. In the CLI,
 use `--provider anysearch` explicitly for anonymous search; it is not inferred.
 For Alibaba, the CLI takes the workspace origin from
-`SEARCHSUITE_ALIBABA_BASE_URL`; the SDK requires explicit `providers.alibaba.baseUrl`.
+`SEEKAGENT_ALIBABA_BASE_URL`; the SDK requires explicit `providers.alibaba.baseUrl`.
 
 ## Optional ordered search failover
 
@@ -85,10 +87,10 @@ Pass your configured client to `SearchRouter` and list the primary and backup
 routes in priority order:
 
 ```ts
-import { SearchRouter, SearchSuite } from 'searchsuite'
+import { SearchRouter, SeekAgent } from '@seekagent/sdk'
 
 const router = new SearchRouter({
-  client: new SearchSuite(),
+  client: new SeekAgent(),
   routes: [
     { provider: 'tavily' },
     { provider: 'tinyfish' },
@@ -125,7 +127,7 @@ TAVILY_API_KEY=your-api-key
 The CLI automatically reads the current directory's `.env` file. Run:
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --max-results 5
+npx @seekagent/cli search Node.js documentation --max-results 5
 ```
 
 For SDK applications, Node.js 24 can load it without adding a dependency:
@@ -143,9 +145,9 @@ Create `app.mjs` in your project. No constructor configuration is needed when
 the matching environment variable is present:
 
 ```js
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 
 const response = await client.search({
   provider: 'tavily',
@@ -195,7 +197,7 @@ and `retryable`. Do not publish full upstream payloads without reviewing them.
 - Never commit `.env`, paste credentials into examples, or send them to a browser
   bundle.
 - Remove authorization headers and keys before sharing logs or provider fixtures.
-- Treat `raw` as sensitive application data even though SearchSuite redacts known
+- Treat `raw` as sensitive application data even though SeekAgent redacts known
   credential fields.
 
 Continue with the [API reference](api-reference.md) or the

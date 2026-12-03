@@ -22,7 +22,7 @@ const responseCode = document.querySelector('#response-code')
 const requestCopy = document.querySelector('#request-copy')
 const filename = document.querySelector('#request-filename')
 const requirements = document.querySelector('#demo-requirements')
-const cliCommand = 'npx @searchsuite/cli'
+const cliCommand = 'npx @seekagent/cli'
 let selectedInterface = 'sdk'
 
 function highlight(text) {
@@ -44,8 +44,8 @@ function updateBackups() {
 }
 
 function sdkClient(selectedProviders) {
-  if (!selectedProviders.includes('alibaba')) return 'new SearchSuite()'
-  return `new SearchSuite({
+  if (!selectedProviders.includes('alibaba')) return 'new SeekAgent()'
+  return `new SeekAgent({
   providers: {
     alibaba: {
       baseUrl: 'https://dashscope.aliyuncs.com',
@@ -67,11 +67,17 @@ function buildExample() {
   const selected = routed ? [id, backup] : [id]
   const cli = selectedInterface === 'cli'
   document.querySelector('.backup-control').hidden = !routed
+  document.querySelector('#path-input').textContent = fetching ? 'URL' : 'Query'
+  document.querySelector('#path-provider').textContent = provider.name
+  document.querySelector('#path-output').textContent = fetching ? 'Content' : 'Results'
+  const backupPath = document.querySelector('#path-backup')
+  backupPath.hidden = !routed
+  backupPath.textContent = routed ? `On eligible failure → ${providers[backup].name}` : ''
   let code
   if (cli) {
     code = `${cliCommand} ${fetching ? 'fetch https://nodejs.org/en/learn' : 'search "Node.js documentation"'} \\\n  --provider ${id}${routed ? ` --backup ${backup}` : ''}${fetching ? ' --format text' : ' --max-results 5'}${routed ? ' \\\n  --timeout-ms 15000' : ''}`
   } else if (routed) {
-    code = `import { SearchRouter, SearchSuite } from 'searchsuite'
+    code = `import { SearchRouter, SeekAgent } from '@seekagent/sdk'
 
 const router = new SearchRouter({
   client: ${sdkClient(selected)},
@@ -87,7 +93,7 @@ const response = await router.search({
 })
 console.log(response.results, response.routing)`
   } else {
-    code = `import { SearchSuite } from 'searchsuite'
+    code = `import { SeekAgent } from '@seekagent/sdk'
 
 const client = ${sdkClient(selected)}
 const response = await client.${fetching ? 'fetch' : 'search'}({
@@ -112,7 +118,7 @@ console.log(response.${fetching ? 'body.content' : 'results'})`
   }
   const keys = selected.filter(value => value !== 'anysearch').map(value => providers[value].env)
   const notes = [keys.length ? `Set ${keys.join(' and ')} ${cli ? 'in your environment or the current directory’s .env' : 'in your Node.js environment'}.` : 'AnySearch supports anonymous search when explicitly selected.']
-  if (selected.includes('alibaba')) notes.push(cli ? 'Set SEARCHSUITE_ALIBABA_BASE_URL to your workspace region’s origin.' : 'Replace Alibaba’s baseUrl with your workspace region’s origin.')
+  if (selected.includes('alibaba')) notes.push(cli ? 'Set SEEKAGENT_ALIBABA_BASE_URL to your workspace region’s origin.' : 'Replace Alibaba’s baseUrl with your workspace region’s origin.')
   if (selected.includes('anysearch') && keys.length) notes.push('The explicitly selected AnySearch route can be anonymous.')
   if (routed) notes.push('The example shows primary success; the backup is not called. Eligible failures alone advance to the backup.')
   requirements.textContent = notes.join(' ')

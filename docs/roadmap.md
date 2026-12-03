@@ -71,12 +71,12 @@ No composition API is implemented or promised today.
 
 ## Later: ecosystem consumers
 
-`dsh-web-search` consumes SearchSuite so its DeepSeek Harness integration can
-reuse provider compatibility work. SearchSuite exports a `WebFetchProvider`
+`dsh-web-search` consumes SeekAgent so its DeepSeek Harness integration can
+reuse provider compatibility work. SeekAgent exports a `WebFetchProvider`
 contract that is structurally compatible with dsh-web's content provider seam,
-while `SearchSuite.fetch({ provider, url })` handles Tavily, Exa, DeepSeek, Zhipu, and
+while `SeekAgent.fetch({ provider, url })` handles Tavily, Exa, DeepSeek, Zhipu, and
 TinyFish content retrieval behind the provider-neutral API.
-That dependency should point from the integration to SearchSuite; SearchSuite
+That dependency should point from the integration to SeekAgent; SeekAgent
 core must remain independent of dsh and other agent frameworks.
 
 A dsh plugin is not part of this package or the v0.1 release; the integration

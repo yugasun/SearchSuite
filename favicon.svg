@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="9" fill="#20251f" />
-  <path d="M8 10h16v2H8zm0 5h12v2H8zm0 5h9v2H8z" fill="#d5f06a" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="SeekAgent signal mark">
+  <rect width="32" height="32" rx="8" fill="#101e36" />
+  <path d="M7 23h5l6-13h5" fill="none" stroke="#87adff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="24" cy="10" r="2.6" fill="#fff" />
+  <path d="M19 23h5" fill="none" stroke="#87adff" stroke-width="3" stroke-linecap="round" />
 </svg>

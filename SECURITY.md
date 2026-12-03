@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-SearchSuite has not published a stable release. The unreleased `main` branch is
+SeekAgent has not published a stable release. The unreleased `main` branch is
 pre-release software and receives security fixes on a best-effort basis; it is
 not a supported production release. Historical commits and local builds are not
 maintained as separate release lines.
@@ -41,10 +41,10 @@ no acknowledgement, fix, or disclosure service level is promised.
 
 ## Security considerations
 
-SearchSuite is intended for server-side use. Provider credentials must remain
+SeekAgent is intended for server-side use. Provider credentials must remain
 outside browser bundles, client-visible responses, source control, examples,
 fixtures, and logs. Applications are responsible for access control around
-their SearchSuite instance and returned search data.
+their SeekAgent instance and returned search data.
 
 Security-sensitive areas include:
 

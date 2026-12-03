@@ -3,7 +3,7 @@ import type { SearchRouteDecision } from './router.js'
 import { redactSecrets } from './internal/redact.js'
 
 export type SearchErrorCode =
-  | 'SEARCH_SUITE_ERROR'
+  | 'SEEK_AGENT_ERROR'
   | 'CONFIGURATION_ERROR'
   | 'INVALID_ENGINE'
   | 'UNSUPPORTED_CAPABILITY'
@@ -31,7 +31,7 @@ export interface ProviderErrorContext extends SearchErrorContext {
   engine?: SearchEngine
 }
 
-export class SearchSuiteError extends Error {
+export class SeekAgentError extends Error {
   readonly code: SearchErrorCode
   readonly provider?: ProviderId
   readonly engine?: SearchEngine
@@ -77,13 +77,13 @@ export class SearchSuiteError extends Error {
   }
 }
 
-export class ConfigurationError extends SearchSuiteError {
+export class ConfigurationError extends SeekAgentError {
   constructor(message: string, context?: SearchErrorContext) {
     super('CONFIGURATION_ERROR', message, context)
   }
 }
 
-export class InvalidEngineError extends SearchSuiteError {
+export class InvalidEngineError extends SeekAgentError {
   constructor(message: string, context?: SearchErrorContext & { value?: string }) {
     super('INVALID_ENGINE', context?.value === undefined ? message : `${message}: ${context.value}`, {
       ...context,
@@ -92,26 +92,26 @@ export class InvalidEngineError extends SearchSuiteError {
   }
 }
 
-export class UnsupportedCapabilityError extends SearchSuiteError {
+export class UnsupportedCapabilityError extends SeekAgentError {
   constructor(message: string, context?: SearchErrorContext) {
     super('UNSUPPORTED_CAPABILITY', message, context)
   }
 }
 
-export class SearchAbortedError extends SearchSuiteError {
+export class SearchAbortedError extends SeekAgentError {
   constructor(message = 'Search was aborted', context?: SearchErrorContext) {
     super('SEARCH_ABORTED', message, { ...context, retryable: false })
   }
 }
 
-export class SearchRoutingError extends SearchSuiteError {
+export class SearchRoutingError extends SeekAgentError {
   constructor(message: string) {
     super('SEARCH_ROUTING_ERROR', message, { operation: 'search' })
   }
 }
 
-export class ProviderError extends SearchSuiteError {
-  constructor(code: Exclude<SearchErrorCode, 'SEARCH_SUITE_ERROR' | 'CONFIGURATION_ERROR' | 'INVALID_ENGINE' | 'UNSUPPORTED_CAPABILITY' | 'SEARCH_ABORTED' | 'SEARCH_ROUTING_ERROR'>, message: string, context: ProviderErrorContext) {
+export class ProviderError extends SeekAgentError {
+  constructor(code: Exclude<SearchErrorCode, 'SEEK_AGENT_ERROR' | 'CONFIGURATION_ERROR' | 'INVALID_ENGINE' | 'UNSUPPORTED_CAPABILITY' | 'SEARCH_ABORTED' | 'SEARCH_ROUTING_ERROR'>, message: string, context: ProviderErrorContext) {
     super(code, message, context)
   }
 }
@@ -146,7 +146,7 @@ export class ProviderUnavailableError extends ProviderError {
   }
 }
 
-export class SearchTimeoutError extends SearchSuiteError {
+export class SearchTimeoutError extends SeekAgentError {
   constructor(message = 'Search timed out', context: SearchErrorContext = {}) {
     super('SEARCH_TIMEOUT', message, { ...context, retryable: true })
   }

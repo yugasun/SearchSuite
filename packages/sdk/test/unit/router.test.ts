@@ -1,17 +1,17 @@
-import { ConfigurationError, InvalidRequestError, RateLimitError, SearchRouter, SearchRoutingError, SearchSuite, UnsupportedCapabilityError, type RoutedSearchRequest, type SearchRoute } from '../../src/index.js'
+import { ConfigurationError, InvalidRequestError, RateLimitError, SearchRouter, SearchRoutingError, SeekAgent, UnsupportedCapabilityError, type RoutedSearchRequest, type SearchRoute } from '../../src/index.js'
 import { createProviderRegistry } from '../../src/registry.js'
 import { tavilyResponse } from '../fixtures/tavily.js'
 import { tinyfishResponse } from '../fixtures/tinyfish.js'
 
 function setup(routes: readonly SearchRoute[] = [{ provider: 'tavily' }, { provider: 'tinyfish' }]) {
   const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async url => Response.json(String(url).includes('tinyfish') ? tinyfishResponse : tavilyResponse))
-  const client = new SearchSuite({ fetch, providers: { tavily: { apiKey: 'test-key' }, tinyfish: { apiKey: 'test-key' }, exa: { apiKey: 'test-key' } } })
+  const client = new SeekAgent({ fetch, providers: { tavily: { apiKey: 'test-key' }, tinyfish: { apiKey: 'test-key' }, exa: { apiKey: 'test-key' } } })
   return { router: new SearchRouter({ client, routes }), fetch, client }
 }
 
 test('construction accepts simple provider routes without credentials or adapter initialization', () => {
   const factory = vi.fn(() => { throw new Error('must not initialize') })
-  const client = new SearchSuite({}, createProviderRegistry({ tavily: factory }))
+  const client = new SeekAgent({}, createProviderRegistry({ tavily: factory }))
   expect(() => new SearchRouter({ client, routes: [{ provider: 'tavily' }, { provider: 'exa' }] })).not.toThrow()
   expect(factory).not.toHaveBeenCalled()
 })
@@ -106,7 +106,7 @@ test('unsupported backup filters stop rather than silently broadening the search
 
 test('direct client warn mode remains unchanged and router does not override client configuration globally', async () => {
   const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({ results: [] }))
-  const client = new SearchSuite({ fetch, providers: { exa: { apiKey: 'test-key' } }, unsupportedParamMode: 'ignore' })
+  const client = new SeekAgent({ fetch, providers: { exa: { apiKey: 'test-key' } }, unsupportedParamMode: 'ignore' })
   const router = new SearchRouter({ client, routes: [{ provider: 'exa' }] })
   await expect(router.search({ query: 'hello', includeDomains: ['example.com'] })).rejects.toBeInstanceOf(UnsupportedCapabilityError)
   await expect(client.search({ provider: 'exa', query: 'hello', includeDomains: ['example.com'] })).resolves.toMatchObject({ results: [] })

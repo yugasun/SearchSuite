@@ -1,25 +1,27 @@
-# searchsuite
+# @seekagent/sdk
 
-[中文文档](README.zh-CN.md) · [SearchSuite](https://github.com/yugasun/SearchSuite) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [Documentation](https://github.com/yugasun/SearchSuite/blob/main/docs/README.md)
+[中文文档](README.zh-CN.md) · [SeekAgent](https://github.com/yugasun/SearchSuite) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [Documentation](https://github.com/yugasun/SearchSuite/blob/main/docs/README.md)
 
-[![npm](https://img.shields.io/npm/v/searchsuite)](https://www.npmjs.com/package/searchsuite)
+[![npm](https://img.shields.io/npm/v/@seekagent/sdk)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A type-safe, framework-independent SDK for web search across **11 providers**, page content across **5 providers**, and explicit ordered search failover. ESM-only, zero runtime dependencies, Node.js 24+.
 
+> **Migration:** `@seekagent/sdk` 0.6.0 replaces the SDK import `searchsuite` and its `searchsuite/catalog` subpath with `@seekagent/sdk` and `@seekagent/sdk/catalog`. Rename `SearchSuite`, `SearchSuiteOptions` and `SearchSuiteError` to `SeekAgent`, `SeekAgentOptions` and `SeekAgentError`; the generic error code is `SEEK_AGENT_ERROR`. Provider API key variables are unchanged. The original `searchsuite` npm package remains untouched; no legacy aliases are provided.
+
 ## Install and search
 
 ```sh
-npm install searchsuite
+npm install @seekagent/sdk
 ```
 
 Configure `TAVILY_API_KEY` in your server environment:
 
 ```ts
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const response = await client.search({
   engine: 'tavily:advanced',
   query: 'Node.js documentation',
@@ -47,10 +49,10 @@ Supported fetch providers: Tavily, Exa, DeepSeek, Zhipu and TinyFish. Search and
 ## Ordered backup search
 
 ```ts
-import { SearchRouter, SearchSuite } from 'searchsuite'
+import { SearchRouter, SeekAgent } from '@seekagent/sdk'
 
 const router = new SearchRouter({
-  client: new SearchSuite(),
+  client: new SeekAgent(),
   routes: [
     { provider: 'tavily' },
     { provider: 'tinyfish' },
@@ -88,14 +90,14 @@ Alibaba requires an explicit workspace `baseUrl`. AnySearch permits anonymous se
 Static provider metadata is available without initializing providers or issuing requests:
 
 ```ts
-import { providerCatalog } from 'searchsuite/catalog'
+import { providerCatalog } from '@seekagent/sdk/catalog'
 
 console.log(providerCatalog.map(({ id, engines, fetch }) => ({ id, engines, fetch })))
 ```
 
 ## Learn more
 
-![SearchSuite architecture](docs/architecture.svg)
+![SeekAgent architecture](docs/architecture.svg)
 
 - [Getting started](https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md)
 - [API reference](https://github.com/yugasun/SearchSuite/blob/main/docs/api-reference.md)

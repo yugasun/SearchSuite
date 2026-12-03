@@ -1,4 +1,4 @@
-# SearchSuite 技术设计总览
+# SeekAgent 技术设计总览
 
 状态：已实现，含工作区中的未发布增量
 
@@ -6,16 +6,18 @@
 
 最后更新：2026-12-02
 
+品牌迁移：SeekAgent SDK 为 `@seekagent/sdk` 0.6.0，CLI 为 `@seekagent/cli` 0.1.0，命令为 `seekagent`，目录入口为 `@seekagent/sdk/catalog`。旧 `SearchSuite`、`SearchSuiteOptions`、`SearchSuiteError` 改为 `SeekAgent`、`SeekAgentOptions`、`SeekAgentError`；基类错误码改为 `SEEK_AGENT_ERROR`。CLI 配置环境变量前缀从 `SEARCHSUITE_` 改为 `SEEKAGENT_`，Provider API Key 环境变量保持不变。旧 `searchsuite` npm 包不做修改，新包不提供旧名称别名。首次发布流程见 [开发指南](docs/development.md#automated-release)。
+
 ## 1. 问题与方案
 
-搜索服务在参数、结果结构、认证、异常、能力和计费信息上均不一致。SearchSuite 在应用与 Provider 之间增加一个纯 TypeScript 兼容层，使开发者通过同一个 npm SDK 接入和切换搜索服务。
+搜索服务在参数、结果结构、认证、异常、能力和计费信息上均不一致。SeekAgent 在应用与 Provider 之间增加一个纯 TypeScript 兼容层，使开发者通过同一个 npm SDK 接入和切换搜索服务。
 
-项目源于 `dsh-web-search` 的 DeepSeek Harness 插件实践，但核心 SDK 不依赖 dsh。当前 `dsh-web-search` 已作为 SearchSuite 的消费者，继续独立维护 UI、credentials、auto/failover 和 `web_fetch`。
+项目源于 `dsh-web-search` 的 DeepSeek Harness 插件实践，但核心 SDK 不依赖 dsh。当前 `dsh-web-search` 已作为 SeekAgent 的消费者，继续独立维护 UI、credentials、auto/failover 和 `web_fetch`。
 
 ```text
 Application / Agent / RAG / dsh-web-search
                      │
-              SearchSuite.search() / fetch()
+              SeekAgent.search() / fetch()
                      │
        Parse / Normalize / Capability Policy
                      │
@@ -28,7 +30,7 @@ Application / Agent / RAG / dsh-web-search
 ```
 
 SDK 提供统一的 Provider-first Search API、Tavily、Exa、DeepSeek、Zhipu、TinyFish 内容获取
-和十一个搜索 Provider Adapter。核心 `SearchSuite` 仍显式选择单个 Provider。
+和十一个搜索 Provider Adapter。核心 `SeekAgent` 仍显式选择单个 Provider。
 可选上层 `SearchRouter` 按配置顺序执行主备路由，默认支持有界顺序 failover，
 详见第 13 节。同一路由 retry、健康/配额感知策略、cost/latency/quality 路由、
 搜索组合与框架插件均不在本次范围内。
@@ -38,7 +40,7 @@ SDK 提供统一的 Provider-first Search API、Tavily、Exa、DeepSeek、Zhipu�
 | 主题 | 决策 |
 | --- | --- |
 | 产品定位 | “aisuite for Search” |
-| 包名 | `searchsuite` |
+| 包名 | `@seekagent/sdk` |
 | 语言 | TypeScript strict |
 | 最低运行时 | Node.js 24 |
 | 模块格式 | ESM only，`"type": "module"` |
@@ -57,9 +59,9 @@ SDK 提供统一的 Provider-first Search API、Tavily、Exa、DeepSeek、Zhipu�
 ## 3. 公共 API
 
 ```ts
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite({
+const client = new SeekAgent({
   providers: {
     tavily: { apiKey: process.env.TAVILY_API_KEY },
     serper: { apiKey: process.env.SERPER_API_KEY },
@@ -179,9 +181,9 @@ Bocha 的通用 `timeRange` 映射为 `freshness`；显式 `providerOptions.fres
 ## 5. 实际代码结构
 
 ```text
-SearchSuite/
+SeekAgent/
 ├── packages/
-│   ├── sdk/                         # npm: searchsuite
+│   ├── sdk/                         # npm: @seekagent/sdk
 │   │   ├── src/
 │   │   │   ├── index.ts / catalog.ts # 公共入口
 │   │   │   ├── client.ts / router.ts
@@ -192,7 +194,7 @@ SearchSuite/
 │   │   ├── test/                    # unit / contract / fixtures / integration / typecheck / pack
 │   │   ├── CHANGELOG.md
 │   │   └── package.json / tsconfig.json / tsdown.config.ts / vitest.config.ts
-│   └── cli/                         # npm: @searchsuite/cli
+│   └── cli/                         # npm: @seekagent/cli
 │       ├── src/                     # Commander、选择、执行和输出
 │       ├── test/                    # unit / pack
 │       └── package.json / tsconfig.json / tsdown.config.ts / vitest.config.ts
@@ -202,7 +204,7 @@ SearchSuite/
 └── package.json / pnpm-workspace.yaml / pnpm-lock.yaml / tsconfig.json
 ```
 
-根目录是 private pnpm workspace，集中管理 lint、发布与统一构建命令；各包独立构建、测试和发布。SDK 目录名为 `sdk` 而不是 `core`，因为它包含完整的对外 API 和 Provider 实现，不仅是内部核心执行逻辑。npm 包名保持 `searchsuite`。
+根目录是 private pnpm workspace，集中管理 lint、发布与统一构建命令；各包独立构建、测试和发布。SDK 目录名为 `sdk` 而不是 `core`，因为它包含完整的对外 API 和 Provider 实现，不仅是内部核心执行逻辑。品牌迁移后 npm 包名为 `@seekagent/sdk`。
 
 保持 Provider Adapter 精简。只有在至少三个 Provider 已证明存在相同需求时，才考虑抽取更复杂的共享 HTTP 抽象；当前共享层只包含小型、可测试的函数。
 
@@ -242,7 +244,7 @@ Fetch URL policy 统一由 `packages/sdk/src/internal/fetch-normalize.ts` 在 Pr
 解析、序列化绝对 HTTP(S) URL；DeepSeek 与 Zhipu 禁止 URL 凭据，DeepSeek 限制
 序列化后的 URL 最多 8192 字符。Adapter 消费归一化 URL，不重复执行长度检查。
 
-每次 core `SearchSuite.search()` 或 `fetch()` 最多发起一次上游 Provider 请求。
+每次 core `SeekAgent.search()` 或 `fetch()` 最多发起一次上游 Provider 请求。
 Provider、模式、取消、配置、通用参数或 `providerOptions` 校验都可能在上游
 `fetch` 前失败，此时上游请求数为零。可选 Router 默认允许多个配置路由顺序 failover，
 委托尝试数不超过 `maxAttempts`，实际请求数由 trace 记录；
@@ -303,9 +305,9 @@ mocked search/failover/fetch、信号退出与 NodeNext 声明消费，全程不
 
 ## 10. v0.1 状态与完成定义
 
-- [x] `searchsuite` 本地包可构建为 Node.js 24+ 纯 ESM 产物；
-- [x] `SearchSuite.search()` 的 Provider/options 类型推导与兼容 engine 入口已实现；
-- [x] `SearchSuite.fetch()` 与 Tavily、Exa、DeepSeek、Zhipu、TinyFish 内容 Provider 已实现；
+- [x] `@seekagent/sdk` 本地包可构建为 Node.js 24+ 纯 ESM 产物；
+- [x] `SeekAgent.search()` 的 Provider/options 类型推导与兼容 engine 入口已实现；
+- [x] `SeekAgent.fetch()` 与 Tavily、Exa、DeepSeek、Zhipu、TinyFish 内容 Provider 已实现；
 - [x] DeepSeek fetch URL credential and 8192-character boundary validation is implemented;
 - [x] Zhipu Reader maps only documented request options; Bocha and Alibaba have no independent fetch adapter.
 - [x] Baidu、Doubao、Tavily、Exa、Serper、DeepSeek、Zhipu、Bocha、Alibaba、AnySearch、TinyFish 通过显式 Registry 惰性加载；
@@ -318,7 +320,7 @@ mocked search/failover/fetch、信号退出与 NodeNext 声明消费，全程不
 - [x] core 不含 retry/fallback 或框架插件；可选 Router 及有界顺序 failover 见第 13 节；
 - [x] 完成公开文档与社区文件的最终复核；
 - [x] 在干净 Node.js 24 环境完成 tarball ESM 与声明 smoke test；
-- [x] 发布 `searchsuite` 到 npm，并验证 registry 安装产物。
+- [x] 原 SDK `searchsuite` 已发布到 npm，并验证 registry 安装产物（品牌迁移后的新包需按发布流程首次发布）。
 - [x] 导出与 dsh-web 结构兼容的 `WebFetchProvider` 网络内容获取契约；
 - [x] 保持内容获取 Provider 选择、fallback 与 DSH `web_fetch` 路由在集成层。
 
@@ -403,20 +405,20 @@ client timeout 通过私有 symbol 复用，不新增公开 getter 或导出 sym
 
 ## 14. 独立 CLI
 
-CLI 作为独立 npm 包 `@searchsuite/cli`（monorepo 中的 `packages/cli`）发布，提供 `searchsuite` executable；
-`searchsuite` SDK 包保持零 runtime dependency 且不含 `bin`。CLI 使用 [Commander](https://github.com/tj/commander.js)
+CLI 作为独立 npm 包 `@seekagent/cli`（monorepo 中的 `packages/cli`）发布，提供 `seekagent` executable；
+`@seekagent/sdk` SDK 包保持零 runtime dependency 且不含 `bin`。CLI 使用 [Commander](https://github.com/tj/commander.js)
 解析命令、选项和帮助，在 SDK 及可选 Router 之上做选择和输出，不修改 Provider Adapter 的路由语义。
-CLI 只依赖 SDK 公共入口：`searchsuite` 与只读、无副作用的 `searchsuite/catalog` 子路径
+CLI 只依赖 SDK 公共入口：`@seekagent/sdk` 与只读、无副作用的 `@seekagent/sdk/catalog` 子路径
 （`providerCatalog`、`parseSearchEngine`、`readProviderApiKey`、`ProviderCatalogEntry`），不导入 SDK 内部模块。
 Commander 的原生诊断（可能回显含 Key 的参数）被抑制，统一映射为固定 `CLI_USAGE_ERROR` 提示。
 参数解析只生成已验证的结构化参数，执行与渲染分离；未来 TUI 以 Ink 实现，并通过单独命令动态加载，
 不影响普通命令的启动和依赖。
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --max-results 5
-npx @searchsuite/cli search Node.js documentation --engine tavily:advanced
-npx @searchsuite/cli search Node.js documentation --provider tavily --backup tinyfish --backup exa:neural
-npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tinyfish --format text
+npx @seekagent/cli search Node.js documentation --max-results 5
+npx @seekagent/cli search Node.js documentation --engine tavily:advanced
+npx @seekagent/cli search Node.js documentation --provider tavily --backup tinyfish --backup exa:neural
+npx @seekagent/cli fetch https://nodejs.org/en/learn --provider tinyfish --format text
 ```
 
 - search 位置参数按空格连接，不要求整个 query 引号包裹；支持 `--` 分隔符。
@@ -428,11 +430,11 @@ npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tinyfish --for
   `--format`。未知或跨命令选项、缺失值、重复单值选项和无效位置参数/数字在 HTTP 前拒绝。
   全局/命令 `--help/-h`、全局 `--version/-v` 不初始化 Provider 或访问网络。
 - 主 Provider 选择优先级为显式 selector > 命令独立环境变量 > 固定 catalog 顺序中首个符合命令且配置非空凭据的
-  Provider（与 `providers` 列表及 `providerCatalog` 顺序一致，不依赖 `.env` 行序或环境变量插入顺序）。`SEARCHSUITE_ENGINE` 接受裸 Provider 或完整 Engine，`SEARCHSUITE_FETCH_PROVIDER`
+  Provider（与 `providers` 列表及 `providerCatalog` 顺序一致，不依赖 `.env` 行序或环境变量插入顺序）。`SEEKAGENT_ENGINE` 接受裸 Provider 或完整 Engine，`SEEKAGENT_FETCH_PROVIDER`
   仅接受 Tavily、Exa、DeepSeek、Zhipu、TinyFish 的裸 Provider 名。无合格凭据时提示配置；多家凭据不报错、不自动添加备份；
   无效/未配置的显式或环境变量 selector 不自动改选。Baidu、Doubao 的凭据 aliases 各算一家；
-  AnySearch 无 Key 时必须显式选择，不自动匿名搜索。凭据别名通过 `searchsuite/catalog` 与 SDK 共用同一映射。
-- Alibaba CLI 使用 `DASHSCOPE_API_KEY` 和 `SEARCHSUITE_ALIBABA_BASE_URL`；后者转换为显式
+  AnySearch 无 Key 时必须显式选择，不自动匿名搜索。凭据别名通过 `@seekagent/sdk/catalog` 与 SDK 共用同一映射。
+- Alibaba CLI 使用 `DASHSCOPE_API_KEY` 和 `SEEKAGENT_ALIBABA_BASE_URL`；后者转换为显式
   `providers.alibaba.baseUrl`，缺失时不参与自动推断。不扩展 SDK 的 baseUrl 解析语义。
   `--api-key` 优先于主 Provider 环境凭据；必须同时存在显式或环境默认 selector，不进行凭据自动推断。
   同一 Provider 的不同主备 Engine 共用该 Key，其他 Provider 仍使用各自环境凭据。Key 不持久化、不写入环境；
@@ -459,8 +461,8 @@ npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tinyfish --for
   SDK 本地参数校验产生的无 HTTP status 的 `INVALID_REQUEST`（如包含/排除域名冲突、Provider 输入长度超限）返回 `2`；上游 HTTP 400/422 拒绝仍返回 `1`。
   入口通过 AbortController 协作取消，结束时撤销信号处理器，设置 process.exitCode 而非强制退出。
 - SDK tsdown 在 `packages/sdk/dist` 构建 `index` 与 `catalog` 两个 Node.js 24 ESM entry 及声明；CLI 包单独构建 `packages/cli/dist/cli.js`，
-  外部化 `searchsuite` 与 `commander`，首行为 `#!/usr/bin/env node`，版本由构建时 CLI package metadata 注入。
-  CLI 包依赖 `searchsuite: workspace:^`（发布时为 `^<SDK 版本>`）与 `commander`，两包通过 Changesets 独立版本化。
+  外部化 `@seekagent/sdk` 与 `commander`，首行为 `#!/usr/bin/env node`，版本由构建时 CLI package metadata 注入。
+  CLI 包依赖 `@seekagent/sdk: workspace:^`（发布时为 `^<SDK 版本>`）与 `commander`，两包通过 Changesets 独立版本化。
   离线 CLI 单元测试注入 fetch/env/streams/signal；SDK packed 检查覆盖零依赖、无 `bin`、两个导出及 NodeNext 声明；
   CLI packed 检查离线安装 SDK、CLI 与 Commander tarball，覆盖 executable、npm exec、主备、fetch、`.env` 与信号退出。
 

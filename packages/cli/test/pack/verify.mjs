@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url'
 
 const root = resolve(import.meta.dirname, '../..')
 const sdkRoot = resolve(root, '../sdk')
-const workspace = mkdtempSync(join(tmpdir(), 'searchsuite-cli-pack-'))
+const workspace = mkdtempSync(join(tmpdir(), 'seekagent-cli-pack-'))
 const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const consumer = join(workspace, 'consumer')
 const requests = join(workspace, 'requests.jsonl')
@@ -43,24 +43,27 @@ try {
   assert.equal(tarballs.length, 3)
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
   run('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', ...tarballs.map(name => join(packages, name))])
-  const installed = join(consumer, 'node_modules/@searchsuite/cli')
+  const installed = join(consumer, 'node_modules/@seekagent/cli')
   const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'))
   const sdk = JSON.parse(readFileSync(join(sdkRoot, 'package.json'), 'utf8'))
+  assert.equal(pkg.name, '@seekagent/cli')
   assert.equal(pkg.version, metadata.version)
+  assert.ok(!readdirSync(join(consumer, 'node_modules')).includes('searchsuite'))
+  assert.deepEqual(Object.keys(pkg.bin), ['seekagent'])
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.engines.node, '>=24')
-  assert.deepEqual(pkg.dependencies, { commander: metadata.dependencies.commander, searchsuite: `^${sdk.version}` })
+  assert.deepEqual(pkg.dependencies, { commander: metadata.dependencies.commander, '@seekagent/sdk': `^${sdk.version}` })
   assert.equal(pkg.exports, undefined)
-  assert.equal(pkg.bin.searchsuite.replace(/^\.\//, ''), 'dist/cli.js')
-  assert.ok(readFileSync(join(installed, pkg.bin.searchsuite), 'utf8').startsWith('#!/usr/bin/env node\n'))
+  assert.equal(pkg.bin.seekagent.replace(/^\.\//, ''), 'dist/cli.js')
+  assert.ok(readFileSync(join(installed, pkg.bin.seekagent), 'utf8').startsWith('#!/usr/bin/env node\n'))
   const files = readdirSync(installed, { recursive: true })
   assert.deepEqual(files.filter(file => !file.endsWith('/') && file !== 'dist' && file !== 'CHANGELOG.md').sort(), ['LICENSE', 'README.md', 'dist/cli.js', 'package.json'])
-  const bin = join(consumer, 'node_modules/.bin/searchsuite')
-  assert.match(run(bin, ['--help']), /Usage: searchsuite/)
+  const bin = join(consumer, 'node_modules/.bin/seekagent')
+  assert.match(run(bin, ['--help']), /Usage: seekagent/)
   assert.match(run(bin, ['search', '--help']), /--backup/)
   assert.match(run(bin, ['fetch', '--help']), /--provider/)
   assert.equal(run(bin, ['--version']).trim(), pkg.version)
-  assert.equal(run('npm', ['exec', '--offline', '--', 'searchsuite', '--version']).trim(), pkg.version)
+  assert.equal(run('npm', ['exec', '--offline', '--', 'seekagent', '--version']).trim(), pkg.version)
   const catalog = JSON.parse(run(bin, ['providers'])).providers
   assert.equal(catalog.length, 11)
   assert.equal(catalog.filter(provider => provider.fetch).length, 5)
@@ -99,7 +102,7 @@ globalThis.fetch = async (input, init = {}) => {
 `)
   const mock = { ...env, NODE_OPTIONS: `--import=${pathToFileURL(preloadPath).href}`, MOCK_REQUESTS: requests }
   const keys = { TAVILY_API_KEY: 'mock-tavily-key', TINYFISH_API_KEY: 'mock-tinyfish-key' }
-  const search = run('npm', ['exec', '--offline', '--', 'searchsuite', 'search', 'Node.js', 'documentation', '--max-results', '5'], {
+  const search = run('npm', ['exec', '--offline', '--', 'seekagent', 'search', 'Node.js', 'documentation', '--max-results', '5'], {
     env: { ...mock, TAVILY_API_KEY: keys.TAVILY_API_KEY },
   })
   const result = JSON.parse(search)
@@ -123,7 +126,7 @@ globalThis.fetch = async (input, init = {}) => {
   assert.equal(explicit.provider, 'tavily')
   const explicitFetch = JSON.parse(run(bin, ['fetch', 'https://example.com/', '--provider', 'tinyfish', '--api-key', keys.TINYFISH_API_KEY], { env: mock }))
   assert.equal(explicitFetch.body.content, '# Example')
-  writeFileSync(join(consumer, '.env'), `TAVILY_API_KEY=${keys.TAVILY_API_KEY}\nSEARCHSUITE_ENGINE=tavily\nTINYFISH_API_KEY=${keys.TINYFISH_API_KEY}\nSEARCHSUITE_FETCH_PROVIDER=tinyfish\n`)
+  writeFileSync(join(consumer, '.env'), `TAVILY_API_KEY=${keys.TAVILY_API_KEY}\nSEEKAGENT_ENGINE=tavily\nTINYFISH_API_KEY=${keys.TINYFISH_API_KEY}\nSEEKAGENT_FETCH_PROVIDER=tinyfish\n`)
   const localSearch = JSON.parse(run(bin, ['search', 'Node.js', 'documentation'], { env: mock }))
   assert.equal(localSearch.engine, 'tavily:basic')
   const localFetch = JSON.parse(run(bin, ['fetch', 'https://example.com/'], { env: mock }))
@@ -160,7 +163,7 @@ globalThis.fetch = async (input, init = {}) => {
     })
   }
   assert.equal(readFileSync(requests, 'utf8').trim().split('\n').length, 10)
-  console.log(`Packed @searchsuite/cli@${pkg.version}: offline CLI search/failover/fetch, .env, signals and bin passed.`)
+  console.log(`Packed @seekagent/cli@${pkg.version}: offline CLI search/failover/fetch, .env, signals and bin passed.`)
 } finally {
   rmSync(workspace, { recursive: true, force: true })
 }

@@ -1,10 +1,10 @@
-# SearchSuite documentation
+# SeekAgent documentation
 
-SearchSuite is a framework-independent, ESM-only TypeScript SDK (`searchsuite`)
-and CLI (`@searchsuite/cli`) for
+SeekAgent is a framework-independent, ESM-only TypeScript SDK (`@seekagent/sdk`)
+and CLI (`@seekagent/cli`) for
 unified search across eleven providers and page content fetching across five.
 
-## Use SearchSuite
+## Use SeekAgent
 
 - [CLI](cli.md) — search, configure explicit ordered backups, fetch a page,
   and consume normalized JSON or text without writing SDK code.
@@ -23,6 +23,8 @@ unified search across eleven providers and page content fetching across five.
   tests, validate the build, and check a packed artifact.
 - [Architecture](architecture.md) — understand the client, lazy registry,
   provider adapter boundary, and v0.1 non-goals.
+- [Brand guidelines](brand-guidelines.md) — use the Signal logo, palette, typography,
+  and product messaging consistently.
 - [Roadmap](roadmap.md) — see the planned work beyond the v0.1 compatibility
   layer.
 - [Technical design](../TECHNICAL_DESIGN.md) — read the implementation baseline
@@ -33,10 +35,6 @@ unified search across eleven providers and page content fetching across five.
   credentials or sensitive provider data.
 - [Support guide](../SUPPORT.md) — choose the right channel for questions, bugs,
   feature requests, and security reports.
-
-## Maintainer references
-
-- [Open-source documentation practices](research/2026-08-23-open-source-documentation-practices.md)
 
 The root [README](../README.md) is the shortest route to installation and a first
 request. Local planning and design-history artifacts are not part of this public

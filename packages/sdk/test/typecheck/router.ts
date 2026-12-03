@@ -1,6 +1,6 @@
 import {
   SearchRouter,
-  SearchSuite,
+  SeekAgent,
   type RoutedSearchResponse,
   type SearchRoute,
   type SearchRouteDecision,
@@ -9,7 +9,7 @@ import {
   type SearchExecutionOptions,
 } from '../../src/index.js'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const routes = [
   { id: 'research', provider: 'exa', providerOptions: { searchType: 'neural', highlightsPerUrl: 2 } },
   { id: 'technical', engine: 'tavily:advanced', providerOptions: { chunksPerSource: 2 } },

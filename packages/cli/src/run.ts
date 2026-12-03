@@ -1,4 +1,4 @@
-import { SearchAbortedError, SearchRouter, SearchSuite, type SearchWarning } from 'searchsuite'
+import { SearchAbortedError, SearchRouter, SeekAgent, type SearchWarning } from '@seekagent/sdk'
 import { parseCliArguments } from './arguments.js'
 import { loadCliEnvironment } from './environment.js'
 import type { OutputFormat } from './errors.js'
@@ -45,13 +45,13 @@ export async function runCli(argv: readonly string[], deps: CliDependencies): Pr
     }
     if (args.command === 'fetch') {
       const provider = selectFetchProvider(args, env)
-      const client = new SearchSuite({ ...options, providers: selectedProviderConfig([provider], env, args.apiKey) })
+      const client = new SeekAgent({ ...options, providers: selectedProviderConfig([provider], env, args.apiKey) })
       const response = await client.fetch({ provider, url: args.url, ...requestSignal })
       if (deps.signal?.aborted) throw new SearchAbortedError()
       deps.stdout(formatFetch(response, format, secrets))
     } else {
       const [primary, ...backups] = selectSearchRoutes(args, env)
-      const client = new SearchSuite({ ...options, providers: selectedProviderConfig([primary.provider, ...backups.map(route => route.provider)], env, args.apiKey) })
+      const client = new SeekAgent({ ...options, providers: selectedProviderConfig([primary.provider, ...backups.map(route => route.provider)], env, args.apiKey) })
       const request = {
         query: args.query,
         ...(args.maxResults === undefined ? {} : { maxResults: args.maxResults }),

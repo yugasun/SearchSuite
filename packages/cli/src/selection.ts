@@ -1,10 +1,10 @@
-import type { FetchProviderId, ProviderConfigMap, ProviderId } from 'searchsuite'
+import type { FetchProviderId, ProviderConfigMap, ProviderId } from '@seekagent/sdk'
 import type { Command, FetchArguments, SearchArguments } from './arguments.js'
 import { CliUsageError } from './errors.js'
 import { catalogEntry, credentialEnvNames, isFetchProvider, providerIds, readApiKey, resolveSelector, type Environment, type SelectedEngine } from './providers.js'
 
 function alibabaBaseUrl(env: Environment): string | undefined {
-  return env.SEARCHSUITE_ALIBABA_BASE_URL?.trim() || undefined
+  return env.SEEKAGENT_ALIBABA_BASE_URL?.trim() || undefined
 }
 
 function inferProvider(command: Command, env: Environment): ProviderId {
@@ -18,25 +18,25 @@ function inferProvider(command: Command, env: Environment): ProviderId {
   const guidance = providerIds.filter(provider => command === 'search' || isFetchProvider(provider))
     .map(provider => `${provider}: ${credentialEnvNames(provider).join(' or ')}`)
     .join('; ')
-  throw new CliUsageError(`No eligible provider credentials found. Configure ${guidance}.${command === 'search' ? ' Alibaba also requires SEARCHSUITE_ALIBABA_BASE_URL; use --provider anysearch for anonymous search.' : ''} Run searchsuite providers for official setup URLs, or searchsuite auth <provider> --open to open the key setup page.`)
+  throw new CliUsageError(`No eligible provider credentials found. Configure ${guidance}.${command === 'search' ? ' Alibaba also requires SEEKAGENT_ALIBABA_BASE_URL; use --provider anysearch for anonymous search.' : ''} Run seekagent providers for official setup URLs, or seekagent auth <provider> --open to open the key setup page.`)
 }
 
 export function selectSearchRoutes(args: SearchArguments, env: Environment): [SelectedEngine, ...SelectedEngine[]] {
-  if (args.apiKey !== undefined && args.provider === undefined && args.engine === undefined && !env.SEARCHSUITE_ENGINE?.trim()) {
-    throw new CliUsageError('--api-key requires --provider, --engine or SEARCHSUITE_ENGINE.')
+  if (args.apiKey !== undefined && args.provider === undefined && args.engine === undefined && !env.SEEKAGENT_ENGINE?.trim()) {
+    throw new CliUsageError('--api-key requires --provider, --engine or SEEKAGENT_ENGINE.')
   }
   const primary = args.engine !== undefined ? resolveSelector(args.engine)
     : args.provider !== undefined ? resolveSelector(args.provider)
-      : env.SEARCHSUITE_ENGINE?.trim() ? resolveSelector(env.SEARCHSUITE_ENGINE.trim())
+      : env.SEEKAGENT_ENGINE?.trim() ? resolveSelector(env.SEEKAGENT_ENGINE.trim())
         : resolveSelector(inferProvider('search', env))
   return [primary, ...args.backups.map(resolveSelector)]
 }
 
 export function selectFetchProvider(args: FetchArguments, env: Environment): FetchProviderId {
-  if (args.apiKey !== undefined && args.provider === undefined && !env.SEARCHSUITE_FETCH_PROVIDER?.trim()) {
-    throw new CliUsageError('--api-key requires --provider or SEARCHSUITE_FETCH_PROVIDER.')
+  if (args.apiKey !== undefined && args.provider === undefined && !env.SEEKAGENT_FETCH_PROVIDER?.trim()) {
+    throw new CliUsageError('--api-key requires --provider or SEEKAGENT_FETCH_PROVIDER.')
   }
-  const provider = (args.provider ?? (env.SEARCHSUITE_FETCH_PROVIDER?.trim() || inferProvider('fetch', env))).trim().toLowerCase()
+  const provider = (args.provider ?? (env.SEEKAGENT_FETCH_PROVIDER?.trim() || inferProvider('fetch', env))).trim().toLowerCase()
   if (!isFetchProvider(provider)) throw new CliUsageError('fetch supports tavily, exa, deepseek, zhipu and tinyfish only.')
   return provider
 }

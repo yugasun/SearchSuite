@@ -1,6 +1,6 @@
 import { parseCliArguments } from '../../src/arguments.js'
 import { runCli } from '../../src/run.js'
-import { providerCatalog } from 'searchsuite/catalog'
+import { providerCatalog } from '@seekagent/sdk/catalog'
 const providerCredentialEnvNames = Object.fromEntries(providerCatalog.map(entry => [entry.id, entry.credentialEnv]))
 import { alibabaResponse } from '../../../sdk/test/fixtures/alibaba.js'
 import { anysearchResponse } from '../../../sdk/test/fixtures/anysearch.js'
@@ -15,7 +15,7 @@ const article = 'https://example.com/article'
 const credentialVariables = Object.values(providerCredentialEnvNames).flat()
 
 beforeEach(() => {
-  for (const name of [...credentialVariables, 'SEARCHSUITE_ENGINE', 'SEARCHSUITE_FETCH_PROVIDER', 'SEARCHSUITE_ALIBABA_BASE_URL']) {
+  for (const name of [...credentialVariables, 'SEEKAGENT_ENGINE', 'SEEKAGENT_FETCH_PROVIDER', 'SEEKAGENT_ALIBABA_BASE_URL']) {
     vi.stubEnv(name, undefined)
   }
 })
@@ -108,7 +108,7 @@ describe('CLI Commander integration', () => {
     for (const command of ['search', 'fetch', 'providers', 'auth']) {
       const cli = harness()
       expect(await cli.run([command, '--help'])).toBe(0)
-      expect(cli.stdout.mock.calls.join('')).toContain(`Usage: searchsuite ${command}`)
+      expect(cli.stdout.mock.calls.join('')).toContain(`Usage: seekagent ${command}`)
       expect(cli.stderr).not.toHaveBeenCalled()
     }
   })
@@ -152,10 +152,10 @@ describe('CLI invalid-request exit status', () => {
 
 describe('CLI provider selection', () => {
   test.each([
-    { flags: ['--provider', 'tavily'], env: { ...bothKeys, SEARCHSUITE_ENGINE: 'exa:neural' }, engine: 'tavily:basic' },
-    { flags: ['--engine', 'tavily:advanced'], env: { ...bothKeys, SEARCHSUITE_ENGINE: 'exa:neural' }, engine: 'tavily:advanced' },
-    { flags: [], env: { ...bothKeys, SEARCHSUITE_ENGINE: 'tavily:fast' }, engine: 'tavily:fast' },
-    { flags: [], env: { ...bothKeys, SEARCHSUITE_ENGINE: 'tavily' }, engine: 'tavily:basic' },
+    { flags: ['--provider', 'tavily'], env: { ...bothKeys, SEEKAGENT_ENGINE: 'exa:neural' }, engine: 'tavily:basic' },
+    { flags: ['--engine', 'tavily:advanced'], env: { ...bothKeys, SEEKAGENT_ENGINE: 'exa:neural' }, engine: 'tavily:advanced' },
+    { flags: [], env: { ...bothKeys, SEEKAGENT_ENGINE: 'tavily:fast' }, engine: 'tavily:fast' },
+    { flags: [], env: { ...bothKeys, SEEKAGENT_ENGINE: 'tavily' }, engine: 'tavily:basic' },
     { flags: [], env: bothKeys, engine: 'tavily:basic' },
     { flags: [], env: { EXA_API_KEY: exaKey, TAVILY_API_KEY: bothKeys.TAVILY_API_KEY }, engine: 'tavily:basic' },
     { flags: [], env: { TAVILY_API_KEY: ` ${tavilyKey} ` }, engine: 'tavily:basic' },
@@ -172,7 +172,7 @@ describe('CLI provider selection', () => {
   test.each([
     { env: {}, message: /No eligible provider credentials/ },
     { env: { TAVILY_API_KEY: '   ' }, message: /No eligible provider credentials/ },
-    { env: { DASHSCOPE_API_KEY: 'mock-alibaba-key' }, message: /SEARCHSUITE_ALIBABA_BASE_URL/ },
+    { env: { DASHSCOPE_API_KEY: 'mock-alibaba-key' }, message: /SEEKAGENT_ALIBABA_BASE_URL/ },
   ])('rejects missing eligible credentials', async ({ env, message }) => {
     const cli = harness(env)
     expect(await cli.run(['search', 'query'])).toBe(2)
@@ -210,7 +210,7 @@ describe('CLI provider selection', () => {
     expect(unconfigured.error()).toMatchObject({ code: 'CONFIGURATION_ERROR' })
     expect(unconfigured.fetcher).not.toHaveBeenCalled()
 
-    const cli = harness({ ...key, SEARCHSUITE_ALIBABA_BASE_URL: ' https://dashscope-intl.example.com/ ' })
+    const cli = harness({ ...key, SEEKAGENT_ALIBABA_BASE_URL: ' https://dashscope-intl.example.com/ ' })
     cli.fetcher.mockResolvedValueOnce(response(alibabaResponse))
     expect(await cli.run(['search', 'query', '--max-results', '1'])).toBe(0)
     expect(cli.result()).toMatchObject({ provider: 'alibaba', engine: 'alibaba:web', results: [{ title: 'Alibaba result' }] })
@@ -220,7 +220,7 @@ describe('CLI provider selection', () => {
   test('invalid explicit or environment selections never infer a different provider', async () => {
     for (const [flags, env] of [
       [['--engine', 'tavily:unknown'], bothKeys],
-      [[], { TAVILY_API_KEY: tavilyKey, SEARCHSUITE_ENGINE: 'unknown' }],
+      [[], { TAVILY_API_KEY: tavilyKey, SEEKAGENT_ENGINE: 'unknown' }],
     ] as const) {
       const cli = harness(env)
       expect(await cli.run(['search', 'query', ...flags])).toBe(2)
@@ -307,7 +307,7 @@ describe('CLI search execution', () => {
   })
 
   test.each([false, true])('strictly rejects unsupported filters before making requests (routed: %s)', async (routed) => {
-    const cli = harness({ DASHSCOPE_API_KEY: 'mock-alibaba-key', SEARCHSUITE_ALIBABA_BASE_URL: 'https://dashscope.example.com', TAVILY_API_KEY: tavilyKey })
+    const cli = harness({ DASHSCOPE_API_KEY: 'mock-alibaba-key', SEEKAGENT_ALIBABA_BASE_URL: 'https://dashscope.example.com', TAVILY_API_KEY: tavilyKey })
     expect(await cli.run(['search', 'query', '--provider', 'alibaba', '--include-domain', 'example.com', ...(routed ? ['--backup', 'tavily'] : [])])).toBe(1)
     expect(cli.error()).toMatchObject({ code: 'UNSUPPORTED_CAPABILITY', provider: 'alibaba' })
     if (routed) expect(cli.error().routing).toMatchObject({ requestCount: 0, attempts: [{ requestCount: 0, outcome: 'error' }] })
@@ -322,7 +322,7 @@ describe('CLI explicit API key', () => {
   test.each([
     { env: {}, flags: ['--provider', 'tavily'] },
     { env: bothKeys, flags: ['--engine', 'tavily:advanced'] },
-    { env: { ...bothKeys, SEARCHSUITE_ENGINE: 'tavily' }, flags: [] },
+    { env: { ...bothKeys, SEEKAGENT_ENGINE: 'tavily' }, flags: [] },
   ])('uses the explicit key instead of the selected provider environment key', async ({ env, flags }) => {
     const cli = harness(env)
     cli.fetcher.mockResolvedValueOnce(response({ results: [{ title: explicitKey, url: article }] }))
@@ -345,7 +345,7 @@ describe('CLI explicit API key', () => {
 
   test.each([
     { env: {}, flags: ['--provider', 'tavily'] },
-    { env: { ...bothKeys, SEARCHSUITE_FETCH_PROVIDER: 'tavily' }, flags: [] },
+    { env: { ...bothKeys, SEEKAGENT_FETCH_PROVIDER: 'tavily' }, flags: [] },
   ])('accepts explicit credentials for fetch and redacts echoed content', async ({ env, flags }) => {
     const cli = harness(env)
     cli.fetcher.mockResolvedValueOnce(response({ results: [{ url: article, raw_content: explicitKey }] }))
@@ -383,7 +383,7 @@ describe('CLI fetch execution', () => {
   const fetchBody = { results: [{ url: article, raw_content: '# Article' }] }
 
   test('infers only fetch-eligible credentials and emits normalized JSON', async () => {
-    const cli = harness({ TAVILY_API_KEY: tavilyKey, SERPER_API_KEY: 'mock-serper-key', ANYSEARCH_API_KEY: 'mock-anysearch-key', SEARCHSUITE_ENGINE: 'serper:google' })
+    const cli = harness({ TAVILY_API_KEY: tavilyKey, SERPER_API_KEY: 'mock-serper-key', ANYSEARCH_API_KEY: 'mock-anysearch-key', SEEKAGENT_ENGINE: 'serper:google' })
     cli.fetcher.mockResolvedValueOnce(response(fetchBody))
     expect(await cli.run(['fetch', article])).toBe(0)
     expect(cli.result()).toMatchObject({ provider: 'tavily', url: article, statusCode: 200, body: { kind: 'text', content: '# Article' }, truncated: false })
@@ -394,8 +394,8 @@ describe('CLI fetch execution', () => {
   })
 
   test.each([
-    { env: { ...bothKeys, SEARCHSUITE_FETCH_PROVIDER: 'exa' }, flags: ['--provider', 'tavily'] },
-    { env: { ...bothKeys, SEARCHSUITE_FETCH_PROVIDER: 'tavily' }, flags: [] },
+    { env: { ...bothKeys, SEEKAGENT_FETCH_PROVIDER: 'exa' }, flags: ['--provider', 'tavily'] },
+    { env: { ...bothKeys, SEEKAGENT_FETCH_PROVIDER: 'tavily' }, flags: [] },
     { env: { ...bothKeys, BAIDU_API_KEY: 'fixture-search-only-key' }, flags: [] },
   ])('prefers explicit fetch provider then fetch environment default then first eligible provider', async ({ env, flags }) => {
     const cli = harness(env)
@@ -408,7 +408,7 @@ describe('CLI fetch execution', () => {
   test.each([
     { env: { SERPER_API_KEY: 'mock-serper-key' }, flags: [] },
     { env: bothKeys, flags: ['--provider', 'anysearch'] },
-    { env: { ...bothKeys, SEARCHSUITE_FETCH_PROVIDER: 'serper' }, flags: [] },
+    { env: { ...bothKeys, SEEKAGENT_FETCH_PROVIDER: 'serper' }, flags: [] },
   ])('rejects ineligible fetch selection', async ({ env, flags }) => {
     const cli = harness(env)
     expect(await cli.run(['fetch', article, ...flags])).toBe(2)
@@ -446,7 +446,7 @@ describe('CLI output and cancellation', () => {
     const cli = harness({ TAVILY_API_KEY: tavilyKey })
     cli.fetcher.mockResolvedValueOnce(response({ error: `raw failure ${tavilyKey}` }, 401))
     expect(await cli.run(['search', 'query', '--format', 'text'])).toBe(1)
-    expect(cli.stderr).toHaveBeenCalledExactlyOnceWith('AUTHENTICATION_ERROR: Provider authentication failed. Check the API key.\nGet a key: https://app.tavily.com\nSet TAVILY_API_KEY or use --api-key.\nsearchsuite auth tavily --open\n')
+    expect(cli.stderr).toHaveBeenCalledExactlyOnceWith('AUTHENTICATION_ERROR: Provider authentication failed. Check the API key.\nGet a key: https://app.tavily.com\nSet TAVILY_API_KEY or use --api-key.\nseekagent auth tavily --open\n')
     expect(cli.stdout).not.toHaveBeenCalled()
   })
 
@@ -493,10 +493,10 @@ describe('CLI output and cancellation', () => {
   })
 
   test.each([
-    { args: [], match: /Usage: searchsuite/ },
-    { args: ['--help'], match: /Usage: searchsuite/ },
+    { args: [], match: /Usage: seekagent/ },
+    { args: ['--help'], match: /Usage: seekagent/ },
     { args: ['search', '-h'], match: /--backup/ },
-    { args: ['fetch', '--help'], match: /SEARCHSUITE_FETCH_PROVIDER/ },
+    { args: ['fetch', '--help'], match: /SEEKAGENT_FETCH_PROVIDER/ },
     { args: ['--version'], match: /^1\.2\.3-test\n$/ },
     { args: ['-v'], match: /^1\.2\.3-test\n$/ },
   ])('returns help/version without credentials or requests', async ({ args, match }) => {

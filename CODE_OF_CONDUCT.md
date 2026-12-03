@@ -59,7 +59,7 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported confidentially to the SearchSuite maintainers by following the private
+reported confidentially to the SeekAgent maintainers by following the private
 route in [SECURITY.md](SECURITY.md). The GitHub private advisory form may also be
 used for confidential conduct reports when Private Vulnerability Reporting is
 enabled. All complaints will be reviewed and investigated promptly and fairly.

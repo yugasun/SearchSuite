@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-labelledby="title description" fill="none">
   <title id="title">One API. Your choice of search provider.</title>
-  <desc id="description">An application calls SearchSuite, which explicitly loads the selected provider adapter and makes at most one upstream request. A single request route leads to a selected adapter (Tavily in this example). The available choices are: Baidu, Doubao, Tavily, Exa, Serper, DeepSeek, Zhipu, Bocha, Alibaba, AnySearch, and TinyFish. Five providers also support page content fetching. Animated highlights trace only the selected request path, not parallel requests. Normalized results return to the application. Motion is disabled when reduced motion is preferred.</desc>
+  <desc id="description">An application calls SeekAgent, which explicitly loads the selected provider adapter and makes at most one upstream request. A single request route leads to a selected adapter (Tavily in this example). The available choices are: Baidu, Doubao, Tavily, Exa, Serper, DeepSeek, Zhipu, Bocha, Alibaba, AnySearch, and TinyFish. Five providers also support page content fetching. Animated highlights trace only the selected request path, not parallel requests. Normalized results return to the application. Motion is disabled when reduced motion is preferred.</desc>
   <!-- Provider artwork: LobeHub Icons 1.102.0, https://github.com/lobehub/lobe-icons (MIT).
        Serper artwork: https://serper.dev/safari-pinned-tab.svg.
        AnySearch mark redrawn from https://www.anysearch.com/favicon-light.ico.
@@ -12,7 +12,7 @@
        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   -->
   <style>
-    :root { color-scheme: light dark; --fg:#20251f; --muted:#565e50; --surface:#fafbf6; --panel:#e9eae1; --stroke:#bdc5b0; --accent:#6c822a; --selected:#d5f06a; --selected-ink:#20251f; }
+    :root { color-scheme: light dark; --fg:#101e36; --muted:#526078; --surface:#f4f7fb; --panel:#e8eef7; --stroke:#bac9df; --accent:#2563eb; --selected:#caddff; --selected-ink:#101e36; }
     text { font-family: system-ui, sans-serif; fill:var(--fg); }
     .title { font-size:20px; font-weight:700; letter-spacing:-.45px; }
     .label { font-size:16px; font-weight:650; }
@@ -21,7 +21,7 @@
     .wire { stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
     .flow { stroke:var(--accent); stroke-width:4; stroke-linecap:round; stroke-dasharray:8 100; stroke-dashoffset:8; opacity:0; animation:travel 8s linear infinite; animation-delay:var(--delay,0s); }
     @keyframes travel { 0%{opacity:0;stroke-dashoffset:8} 3%{opacity:1} 21%{opacity:1;stroke-dashoffset:-100} 24%,100%{opacity:0;stroke-dashoffset:-100} }
-    @media (prefers-color-scheme:dark) { :root { --fg:#eef1e7; --muted:#b7c0ad; --surface:#252d22; --panel:#323b2c; --stroke:#56624d; --accent:#c5e777; } }
+    @media (prefers-color-scheme:dark) { :root { --fg:#f4f7fb; --muted:#b4c3dc; --surface:#192a46; --panel:#223552; --stroke:#526781; --accent:#87adff; } }
     @media (prefers-reduced-motion:reduce) { .flow { animation:none; opacity:0; } }
   </style>
   <defs>
@@ -131,14 +131,14 @@ fill="#000000" stroke="none">
   <path class="flow" style="--delay:6s" d="M325 151H241" pathLength="100" />
   <text class="detail" x="280" y="174" text-anchor="middle">Result</text>
   <g transform="translate(325 24)">
-    <rect width="286" height="194" rx="14" fill="#20251f" />
-    <path d="M18 18h35v5h-35zm0 10h26v5h-26zm0 10h18v5h-18z" fill="#d5f06a" />
-    <text x="66" y="39" font-size="23" font-weight="700" style="fill:#f6f8ef">SearchSuite</text>
-    <text x="18" y="69" font-size="14" style="fill:#cbd5bf">Validate typed request</text>
-    <rect x="18" y="82" width="250" height="57" rx="8" fill="#d5f06a" />
+    <rect width="286" height="194" rx="14" fill="#101e36" />
+    <g transform="translate(18 12) scale(1.25)"><path d="M4 24h5l6-13h5M16 24h5" fill="none" stroke="#87adff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="11" r="2.6" fill="#fff"/></g>
+    <text x="66" y="39" font-size="23" font-weight="700" style="fill:#f4f7fb">SeekAgent</text>
+    <text x="18" y="69" font-size="14" style="fill:#b4c3dc">Validate typed request</text>
+    <rect x="18" y="82" width="250" height="57" rx="8" fill="#caddff" />
     <text class="label selected-text" x="30" y="105">Lazy registry</text>
     <text class="detail selected-text" x="30" y="125">Load selected adapter</text>
-    <text x="18" y="167" font-size="14" style="fill:#cbd5bf">Normalize response</text>
+    <text x="18" y="167" font-size="14" style="fill:#b4c3dc">Normalize response</text>
   </g>
   <path class="wire" d="M611 93H716" marker-end="url(#arrow)" />
   <path class="flow" style="--delay:2s" d="M611 93H711" pathLength="100" />

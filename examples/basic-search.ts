@@ -1,6 +1,6 @@
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const response = await client.search({
   provider: 'deepseek',
   query: 'AI Agent search infrastructure',

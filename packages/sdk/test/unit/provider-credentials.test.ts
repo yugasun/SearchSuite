@@ -1,4 +1,4 @@
-import { SearchSuite } from '../../src/index.js'
+import { SeekAgent } from '../../src/index.js'
 import { providerCredentialEnvNames, readEnvApiKey } from '../../src/internal/provider-credentials.js'
 import { alibabaResponse } from '../fixtures/alibaba.js'
 import { baiduWebResponse } from '../fixtures/baidu.js'
@@ -42,7 +42,7 @@ test.each([
   vi.stubEnv(primary, '')
   vi.stubEnv(secondary, '')
   const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => Response.json(payload))
-  const client = new SearchSuite({ fetch, providers: { [provider]: { apiKey: '  ' } } })
+  const client = new SeekAgent({ fetch, providers: { [provider]: { apiKey: '  ' } } })
   const request = { provider, query: 'example' }
 
   await expect(client.search(request)).rejects.toMatchObject({
@@ -55,8 +55,8 @@ test.each([
   await client.search(request)
   vi.stubEnv(primary, ' primary-key ')
   await client.search(request)
-  await new SearchSuite({ fetch }).search(request)
-  await new SearchSuite({ fetch, providers: { [provider]: { apiKey: ' explicit-key ' } } }).search(request)
+  await new SeekAgent({ fetch }).search(request)
+  await new SeekAgent({ fetch, providers: { [provider]: { apiKey: ' explicit-key ' } } }).search(request)
   expect(fetch.mock.calls.map(([, init]) => new Headers(init?.headers).get('authorization'))).toEqual([
     'Bearer secondary-key', 'Bearer secondary-key', 'Bearer primary-key', 'Bearer explicit-key',
   ])
@@ -66,14 +66,14 @@ test('Alibaba uses DashScope credentials and still requires an explicit base URL
   vi.stubEnv('DASHSCOPE_API_KEY', '')
   const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async () => Response.json(alibabaResponse))
   const request = { provider: 'alibaba', query: 'example' } as const
-  await expect(new SearchSuite({ fetch }).search(request)).rejects.toMatchObject({
+  await expect(new SeekAgent({ fetch }).search(request)).rejects.toMatchObject({
     code: 'CONFIGURATION_ERROR', message: "Provider 'alibaba' requires an API key; configure DASHSCOPE_API_KEY",
   })
   vi.stubEnv('DASHSCOPE_API_KEY', ' dashscope-key ')
-  await expect(new SearchSuite({ fetch }).search(request)).rejects.toMatchObject({
+  await expect(new SeekAgent({ fetch }).search(request)).rejects.toMatchObject({
     code: 'CONFIGURATION_ERROR', message: "Provider 'alibaba' requires an explicit baseUrl",
   })
   expect(fetch).not.toHaveBeenCalled()
-  await new SearchSuite({ fetch, providers: { alibaba: { baseUrl: 'https://workspace.example.com' } } }).search(request)
+  await new SeekAgent({ fetch, providers: { alibaba: { baseUrl: 'https://workspace.example.com' } } }).search(request)
   expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get('authorization')).toBe('Bearer dashscope-key')
 })

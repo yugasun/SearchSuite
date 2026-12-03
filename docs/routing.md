@@ -1,6 +1,6 @@
 # Ordered search failover
 
-`SearchRouter` is an optional layer above `SearchSuite`. Configure search routes
+`SearchRouter` is an optional layer above `SeekAgent`. Configure search routes
 in priority order, and the router tries them sequentially when an eligible
 failure occurs. There is no automatic intent detection or provider ranking.
 Direct `client.search()` and `client.fetch()` remain single-provider calls;
@@ -11,10 +11,10 @@ only direct search accepts a per-call `timeoutMs` override.
 Configure `TAVILY_API_KEY` and `TINYFISH_API_KEY` in the server environment:
 
 ```ts
-import { SearchRouter, SearchSuite } from 'searchsuite'
+import { SearchRouter, SeekAgent } from '@seekagent/sdk'
 
 const router = new SearchRouter({
-  client: new SearchSuite(),
+  client: new SeekAgent(),
   routes: [
     { provider: 'tavily' },
     { provider: 'tinyfish' },
@@ -32,7 +32,7 @@ execution. Route order is application policy, not a benchmark of provider qualit
 From the CLI, the same ordered failover is available without writing SDK code:
 
 ```sh
-npx @searchsuite/cli search TypeScript SDK documentation --provider tavily --backup tinyfish --max-results 5
+npx @seekagent/cli search TypeScript SDK documentation --provider tavily --backup tinyfish --max-results 5
 ```
 
 Only explicit `--backup` entries become backup routes (up to seven). The CLI

@@ -1,4 +1,6 @@
-# @searchsuite/cli
+# @seekagent/cli
+
+The CLI continues the `@searchsuite/cli` history under `@seekagent/cli`, starting at 0.1.0 with the `seekagent` executable and `SEEKAGENT_` configuration prefix. Historical entries below are unchanged.
 
 ## 0.1.0
 

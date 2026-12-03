@@ -1,5 +1,5 @@
-import { InvalidEngineError, type FetchProviderId, type ProviderId, type SearchEngine } from 'searchsuite'
-import { parseSearchEngine, providerCatalog, readProviderApiKey, type ProviderCatalogEntry } from 'searchsuite/catalog'
+import { InvalidEngineError, type FetchProviderId, type ProviderId, type SearchEngine } from '@seekagent/sdk'
+import { parseSearchEngine, providerCatalog, readProviderApiKey, type ProviderCatalogEntry } from '@seekagent/sdk/catalog'
 
 export type Environment = Readonly<Record<string, string | undefined>>
 

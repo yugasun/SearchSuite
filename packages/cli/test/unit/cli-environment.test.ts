@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { loadCliEnvironment } from '../../src/environment.js'
 import { runCli } from '../../src/run.js'
-import { readProviderApiKey as readEnvApiKey } from 'searchsuite/catalog'
+import { readProviderApiKey as readEnvApiKey } from '@seekagent/sdk/catalog'
 
 let cwd: string
-beforeEach(() => { cwd = mkdtempSync(join(tmpdir(), 'searchsuite-env-')) })
+beforeEach(() => { cwd = mkdtempSync(join(tmpdir(), 'seekagent-env-')) })
 afterEach(() => { rmSync(cwd, { recursive: true, force: true }) })
 
 function file(content: string) { writeFileSync(join(cwd, '.env'), content) }
@@ -27,27 +27,32 @@ describe('CLI local .env loading', () => {
     expect(loadCliEnvironment(child, {})).toEqual({})
   })
 
+  test('only the new product prefix is recognized in dotenv settings', () => {
+    file('SEARCHSUITE_ENGINE=exa:neural\nSEARCHSUITE_FETCH_PROVIDER=exa\nSEARCHSUITE_ALIBABA_BASE_URL=https://dashscope.aliyuncs.com\nSEEKAGENT_ENGINE=tavily:basic\n')
+    expect(loadCliEnvironment(cwd, {})).toEqual({ SEEKAGENT_ENGINE: 'tavily:basic' })
+  })
+
   test('parses native dotenv syntax and only recognizes CLI-related values', () => {
-    file('export TAVILY_API_KEY="fixture # quoted"\nSEARCHSUITE_ENGINE=tavily:advanced # comment\nSEARCHSUITE_FETCH_PROVIDER=tavily\nSEARCHSUITE_ALIBABA_BASE_URL=https://dashscope.aliyuncs.com\nNODE_OPTIONS=--invalid\nUNRELATED=ignored\n')
+    file('export TAVILY_API_KEY="fixture # quoted"\nSEEKAGENT_ENGINE=tavily:advanced # comment\nSEEKAGENT_FETCH_PROVIDER=tavily\nSEEKAGENT_ALIBABA_BASE_URL=https://dashscope.aliyuncs.com\nNODE_OPTIONS=--invalid\nUNRELATED=ignored\n')
     const env = loadCliEnvironment(cwd, {})
-    expect(env).toEqual({ TAVILY_API_KEY: 'fixture # quoted', SEARCHSUITE_ENGINE: 'tavily:advanced', SEARCHSUITE_FETCH_PROVIDER: 'tavily', SEARCHSUITE_ALIBABA_BASE_URL: 'https://dashscope.aliyuncs.com' })
+    expect(env).toEqual({ TAVILY_API_KEY: 'fixture # quoted', SEEKAGENT_ENGINE: 'tavily:advanced', SEEKAGENT_FETCH_PROVIDER: 'tavily', SEEKAGENT_ALIBABA_BASE_URL: 'https://dashscope.aliyuncs.com' })
   })
 
   test('exported credentials take priority across aliases, and selectors override file values', () => {
-    file('BAIDU_API_KEY=fixture-file-key\nDOUBAO_API_KEY=fixture-doubao-file\nTAVILY_API_KEY=fixture-file-tavily\nSEARCHSUITE_ENGINE=baidu\n')
-    const env = { QIANFAN_API_KEY: 'fixture-exported-baidu', DOUBAO_SEARCH_API_KEY: 'fixture-exported-doubao', TAVILY_API_KEY: 'fixture-exported-tavily', SEARCHSUITE_ENGINE: 'tavily', UNRELATED: 'preserved' }
+    file('BAIDU_API_KEY=fixture-file-key\nDOUBAO_API_KEY=fixture-doubao-file\nTAVILY_API_KEY=fixture-file-tavily\nSEEKAGENT_ENGINE=baidu\n')
+    const env = { QIANFAN_API_KEY: 'fixture-exported-baidu', DOUBAO_SEARCH_API_KEY: 'fixture-exported-doubao', TAVILY_API_KEY: 'fixture-exported-tavily', SEEKAGENT_ENGINE: 'tavily', UNRELATED: 'preserved' }
     const merged = loadCliEnvironment(cwd, env)
     expect(readEnvApiKey('baidu', merged)).toBe(env.QIANFAN_API_KEY)
     expect(readEnvApiKey('doubao', merged)).toBe(env.DOUBAO_SEARCH_API_KEY)
     expect(readEnvApiKey('tavily', merged)).toBe(env.TAVILY_API_KEY)
-    expect(merged.SEARCHSUITE_ENGINE).toBe('tavily')
+    expect(merged.SEEKAGENT_ENGINE).toBe('tavily')
     expect(merged.UNRELATED).toBe('preserved')
     expect(env).not.toHaveProperty('BAIDU_API_KEY')
   })
 
   test('explicitly empty environment values do not get replaced by the same file variable', () => {
-    file('TAVILY_API_KEY=fixture-file\nSEARCHSUITE_ENGINE=tavily\n')
-    expect(loadCliEnvironment(cwd, { TAVILY_API_KEY: '', SEARCHSUITE_ENGINE: '' })).toEqual({ TAVILY_API_KEY: '', SEARCHSUITE_ENGINE: '' })
+    file('TAVILY_API_KEY=fixture-file\nSEEKAGENT_ENGINE=tavily\n')
+    expect(loadCliEnvironment(cwd, { TAVILY_API_KEY: '', SEEKAGENT_ENGINE: '' })).toEqual({ TAVILY_API_KEY: '', SEEKAGENT_ENGINE: '' })
   })
 
   test('search infers a sole file credential, does not mutate process.env, and redacts echoed key', async () => {
@@ -71,14 +76,14 @@ describe('CLI local .env loading', () => {
   })
 
   test('explicit CLI options override file defaults and key', async () => {
-    file('TAVILY_API_KEY=fixture-file-key\nSEARCHSUITE_ENGINE=exa\n')
+    file('TAVILY_API_KEY=fixture-file-key\nSEEKAGENT_ENGINE=exa\n')
     const cli = harness()
     expect(await cli.run(['search', 'example', '--provider', 'tavily', '--api-key', 'fixture-cli-key'])).toBe(0)
     expect(new Headers(cli.fetch.mock.calls[0]![1]?.headers).get('authorization')).toBe('Bearer fixture-cli-key')
   })
 
   test('fetch uses file default provider and credential', async () => {
-    file('TAVILY_API_KEY=fixture-fetch-key\nEXA_API_KEY=fixture-exa-key\nSEARCHSUITE_FETCH_PROVIDER=tavily\n')
+    file('TAVILY_API_KEY=fixture-fetch-key\nEXA_API_KEY=fixture-exa-key\nSEEKAGENT_FETCH_PROVIDER=tavily\n')
     const cli = harness()
     cli.fetch.mockResolvedValueOnce(Response.json({ results: [{ url: 'https://example.com/', raw_content: 'Example body' }] }))
     expect(await cli.run(['fetch', 'https://example.com/'])).toBe(0)

@@ -1,10 +1,10 @@
-import { SearchSuite } from '../../src/index.js'
+import { SeekAgent } from '../../src/index.js'
 import { LIVE_TEST_TIMEOUT_MS } from './live-timeout.js'
 
 const key = process.env.TINYFISH_API_KEY?.trim()
 
 test.skipIf(!key)('TinyFish live search contract', async () => {
-  const client = new SearchSuite({ timeoutMs: LIVE_TEST_TIMEOUT_MS - 5_000 })
+  const client = new SeekAgent({ timeoutMs: LIVE_TEST_TIMEOUT_MS - 5_000 })
   const response = await client.search({
     provider: 'tinyfish',
     query: 'Node.js documentation',
@@ -20,7 +20,7 @@ test.skipIf(!key)('TinyFish live search contract', async () => {
 }, LIVE_TEST_TIMEOUT_MS)
 
 test.skipIf(!key)('TinyFish live fetch contract', async () => {
-  const client = new SearchSuite({ timeoutMs: LIVE_TEST_TIMEOUT_MS - 5_000 })
+  const client = new SeekAgent({ timeoutMs: LIVE_TEST_TIMEOUT_MS - 5_000 })
   const response = await client.fetch({
     provider: 'tinyfish',
     url: 'https://example.com/',

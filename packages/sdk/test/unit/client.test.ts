@@ -1,5 +1,5 @@
 import { SearchAbortedError, UnsupportedCapabilityError } from '../../src/errors.js'
-import { SearchSuite } from '../../src/client.js'
+import { SeekAgent } from '../../src/client.js'
 import { createProviderRegistry } from '../../src/registry.js'
 import type { SearchProvider } from '../../src/provider.js'
 
@@ -19,7 +19,7 @@ function makeProvider(capabilities: SearchProvider['capabilities']): SearchProvi
   }
 }
 
-describe('SearchSuite client', () => {
+describe('SeekAgent client', () => {
   test('normalizes input, applies latency, and returns a unified response', async () => {
     const provider = makeProvider({
       includeDomains: true,
@@ -28,7 +28,7 @@ describe('SearchSuite client', () => {
       content: true,
       score: true,
     })
-    const client = new SearchSuite({ timeoutMs: 100 }, createProviderRegistry({ tavily: () => provider }))
+    const client = new SeekAgent({ timeoutMs: 100 }, createProviderRegistry({ tavily: () => provider }))
 
     const response = await client.search({
       engine: 'tavily:advanced',
@@ -51,7 +51,7 @@ describe('SearchSuite client', () => {
       content: true,
       score: true,
     })
-    const client = new SearchSuite({}, createProviderRegistry({ tavily: () => provider }))
+    const client = new SeekAgent({}, createProviderRegistry({ tavily: () => provider }))
 
     const response = await client.search({
       provider: 'tavily',
@@ -84,7 +84,7 @@ describe('SearchSuite client', () => {
         }
       },
     }
-    const client = new SearchSuite({}, createProviderRegistry({ tavily: () => provider }))
+    const client = new SeekAgent({}, createProviderRegistry({ tavily: () => provider }))
 
     await client.search({
       provider: 'tavily',
@@ -99,7 +99,7 @@ describe('SearchSuite client', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({
       results: [{ url: 'https://example.com/article', text: 'Article content' }],
     }), { status: 200 }))
-    const client = new SearchSuite({
+    const client = new SeekAgent({
       fetch: fetcher,
       providers: { exa: { apiKey: 'test-key' } },
     })
@@ -123,7 +123,7 @@ describe('SearchSuite client', () => {
     { provider: 'deepseek' as const, url: `https://example.com/${'é'.repeat(1400)}` },
   ])('rejects invalid $provider fetch URLs before resolving credentials', async (request) => {
     const fetcher = vi.fn<typeof fetch>()
-    const client = new SearchSuite({ fetch: fetcher })
+    const client = new SeekAgent({ fetch: fetcher })
 
     await expect(client.fetch(request)).rejects.toMatchObject({
       code: 'INVALID_REQUEST', provider: request.provider, operation: 'fetch',
@@ -140,7 +140,7 @@ describe('SearchSuite client', () => {
       score: false,
     })
     const warnings: string[] = []
-    const client = new SearchSuite({
+    const client = new SeekAgent({
       onWarning: (warning) => warnings.push(warning.parameter),
     }, createProviderRegistry({ tavily: () => provider }))
 
@@ -157,7 +157,7 @@ describe('SearchSuite client', () => {
       content: false,
       score: false,
     })
-    const client = new SearchSuite({
+    const client = new SeekAgent({
       unsupportedParamMode: 'strict',
     }, createProviderRegistry({ tavily: () => provider }))
 
@@ -175,7 +175,7 @@ describe('SearchSuite client', () => {
       content: true,
       score: true,
     }))
-    const client = new SearchSuite({}, createProviderRegistry({ tavily: factory }))
+    const client = new SeekAgent({}, createProviderRegistry({ tavily: factory }))
 
     await expect(client.search({ engine: 'tavily:advanced', query: 'hello', signal: controller.signal }))
       .rejects.toBeInstanceOf(SearchAbortedError)
@@ -186,7 +186,7 @@ describe('SearchSuite client', () => {
     const controller = new AbortController()
     controller.abort()
     const fetcher = vi.fn<typeof fetch>()
-    const client = new SearchSuite({
+    const client = new SeekAgent({
       fetch: fetcher,
       providers: { exa: { apiKey: 'test-key' } },
     })

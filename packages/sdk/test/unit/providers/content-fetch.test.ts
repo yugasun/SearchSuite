@@ -1,4 +1,4 @@
-import { SearchSuite } from '../../../src/index.js'
+import { SeekAgent } from '../../../src/index.js'
 import { deepseekFetchResponse } from '../../fixtures/deepseek-fetch.js'
 import { createDeepSeekFetchProvider } from '../../../src/providers/deepseek-fetch.js'
 import { createZhipuFetchProvider } from '../../../src/providers/zhipu-fetch.js'
@@ -57,7 +57,7 @@ describe('DeepSeek fetch provider', () => {
       expect(init?.signal?.aborted).toBe(true)
       throw new DOMException('Aborted', 'AbortError')
     })
-    const client = new SearchSuite({ fetch: fetcher, providers: deepseekConfig })
+    const client = new SeekAgent({ fetch: fetcher, providers: deepseekConfig })
     await expect(client.fetch({ provider: 'deepseek', url, signal: controller.signal }))
       .rejects.toMatchObject({ code: 'SEARCH_ABORTED', provider: 'deepseek', operation: 'fetch' })
   })

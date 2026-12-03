@@ -7,8 +7,8 @@ const sdk = (path: string) => fileURLToPath(new URL(`../sdk/src/${path}`, import
 export default defineConfig({
   resolve: {
     alias: [
-      { find: /^searchsuite\/catalog$/, replacement: sdk('catalog.ts') },
-      { find: /^searchsuite$/, replacement: sdk('index.ts') },
+      { find: /^@seekagent\/sdk\/catalog$/, replacement: sdk('catalog.ts') },
+      { find: /^@seekagent\/sdk$/, replacement: sdk('index.ts') },
     ],
   },
   test: {

@@ -1,6 +1,6 @@
 # Changesets
 
-This folder contains release notes for SearchSuite. Add a changeset for every
+This folder contains release notes for SeekAgent. Add a changeset for every
 user-visible package change:
 
 ```sh
