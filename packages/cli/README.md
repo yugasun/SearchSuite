@@ -1,6 +1,6 @@
 # @seekagent/cli
 
-[SeekAgent](https://github.com/yugasun/SearchSuite) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [CLI guide](https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md) · [Agent skill](https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md)
+[SeekAgent](https://github.com/yugasun/SeekAgent) · [Interactive snippet builder](https://seekagent-ai.vercel.app/#demo) · [CLI guide](https://github.com/yugasun/SeekAgent/blob/main/docs/cli.md) · [Agent skill](https://github.com/yugasun/SeekAgent/blob/main/skills/seekagent/SKILL.md)
 
 Web search, ordered backups and page-content retrieval from the terminal. Built on Commander and the `@seekagent/sdk` SDK, with normalized JSON output for scripts and AI agents. Requires Node.js 24+.
 
@@ -29,7 +29,7 @@ npx @seekagent/cli search Node.js documentation --provider tavily --max-results 
 
 Alternatively, install globally with `npm install -g @seekagent/cli` and run `seekagent`.
 
-The [interactive snippet builder](https://searchsuite.vercel.app/#demo) generates CLI or TypeScript examples locally in your browser without API keys or provider requests.
+The [interactive snippet builder](https://seekagent-ai.vercel.app/#demo) generates CLI or TypeScript examples locally in your browser without API keys or provider requests.
 
 ## Commands
 
@@ -64,14 +64,14 @@ Only `--backup` enables failover. Routes run sequentially, at most eight in tota
 
 The CLI reads recognized settings from `.env` in the current directory; existing environment variables take precedence. `--api-key` can override the selected primary provider credential when a selector is given, but environment credentials are recommended to avoid exposing keys in shell history. Backups are never inferred from configured credentials. AnySearch supports anonymous search only when selected explicitly.
 
-Search is supported by eleven providers; fetch is supported by Tavily, Exa, DeepSeek, Zhipu and TinyFish. Alibaba additionally requires `SEEKAGENT_ALIBABA_BASE_URL`, the workspace origin. See the [provider guide](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md) for credentials, engines and capabilities.
+Search is supported by eleven providers; fetch is supported by Tavily, Exa, DeepSeek, Zhipu and TinyFish. Alibaba additionally requires `SEEKAGENT_ALIBABA_BASE_URL`, the workspace origin. See the [provider guide](https://github.com/yugasun/SeekAgent/blob/main/docs/providers.md) for credentials, engines and capabilities.
 
 ## Install with an agent
 
 Copy this prompt into your coding agent:
 
 ```text
-Install SeekAgent for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md. Install the skill in your supported skill directory and set up the published @seekagent/cli package. Check Node.js 24+ and run npx @seekagent/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
+Install SeekAgent for me using the skill instructions at https://github.com/yugasun/SeekAgent/blob/main/skills/seekagent/SKILL.md. Install the skill in your supported skill directory and set up the published @seekagent/cli package. Check Node.js 24+ and run npx @seekagent/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
 ```
 
 ## Output and exit status
@@ -85,6 +85,6 @@ For scripts and agents, keep the default JSON output: one normalized object on s
 | `2` | Invalid arguments or configuration |
 | `130` / `143` | Interrupted / terminated |
 
-For the full command contract and routing behavior, see the [CLI guide](https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md).
+For the full command contract and routing behavior, see the [CLI guide](https://github.com/yugasun/SeekAgent/blob/main/docs/cli.md).
 
 [MIT License](LICENSE)

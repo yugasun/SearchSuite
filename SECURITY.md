@@ -16,7 +16,7 @@ repository or changelog.
 Do not open a public issue or pull request for a suspected vulnerability.
 
 Use GitHub's private advisory form at
-<https://github.com/yugasun/SearchSuite/security/advisories/new> if Private
+<https://github.com/yugasun/SeekAgent/security/advisories/new> if Private
 Vulnerability Reporting is enabled for the repository. If that form is
 unavailable, contact the maintainer [@yugasun](https://github.com/yugasun)
 through private contact details published on the maintainer's GitHub profile.

@@ -12,12 +12,12 @@ Before opening a report, check:
 - [Providers](docs/providers.md) for engines, options, limits, and capabilities;
 - [API reference](docs/api-reference.md) for requests, responses, warnings,
   errors, timeouts, cancellation, and safe `raw` handling; and
-- existing [GitHub issues](https://github.com/yugasun/SearchSuite/issues) for a
+- existing [GitHub issues](https://github.com/yugasun/SeekAgent/issues) for a
   matching report.
 
 ## SDK bugs, compatibility, and feature requests
 
-Use the [GitHub issue chooser](https://github.com/yugasun/SearchSuite/issues/new/choose)
+Use the [GitHub issue chooser](https://github.com/yugasun/SeekAgent/issues/new/choose)
 for:
 
 - reproducible SeekAgent SDK bugs;

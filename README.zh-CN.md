@@ -5,9 +5,9 @@
   <img src="site/brand/logo.svg" width="240" alt="SeekAgent">
 </picture>
 
-[English](README.md) · [项目主页](https://searchsuite.vercel.app) · [交互式代码示例](https://searchsuite.vercel.app/#demo) · [开发文档](docs/README.md)
+[English](README.md) · [项目主页](https://seekagent-ai.vercel.app) · [交互式代码示例](https://seekagent-ai.vercel.app/#demo) · [开发文档](docs/README.md)
 
-[![CI](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml)
+[![CI](https://github.com/yugasun/SeekAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SeekAgent/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@seekagent/sdk?label=SDK)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
 ![ESM only](https://img.shields.io/badge/modules-ESM--only-blue)
@@ -27,7 +27,7 @@
 | 在终端中搜索、获取正文或配置有序主备 | [`@seekagent/cli`](packages/cli/README.md) — 独立 CLI |
 | 为支持 Shell 的 AI Agent 提供可复用搜索能力 | [SeekAgent Skill](skills/seekagent/SKILL.md) — 基于 CLI |
 
-需要 Node.js 24 或更高版本，SDK 仅支持 ESM。通过[交互式代码示例](https://searchsuite.vercel.app/#demo)，可在浏览器中配置搜索、网页内容获取或有序主备切换，并复制 CLI 或 TypeScript 代码。示例在本地生成，不发起 Provider 请求，也不需要 API Key。
+需要 Node.js 24 或更高版本，SDK 仅支持 ESM。通过[交互式代码示例](https://seekagent-ai.vercel.app/#demo)，可在浏览器中配置搜索、网页内容获取或有序主备切换，并复制 CLI 或 TypeScript 代码。示例在本地生成，不发起 Provider 请求，也不需要 API Key。
 
 ## 快速开始
 
@@ -160,7 +160,7 @@ console.log(response.results, response.routing)
 直接将下面的安装 Prompt 发送给你的 AI Agent：
 
 ```text
-请根据 https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md 中的说明为我安装 SeekAgent。将 Skill 安装到你支持的技能目录，并配置已发布的 @seekagent/cli 包。检查 Node.js 版本是否达到 24，并运行 npx @seekagent/cli providers 检查 Provider 配置。必要时引导我配置首选 Provider，不要要求我在对话中提供 API Key。最后确认 Skill 是否已就绪。
+请根据 https://github.com/yugasun/SeekAgent/blob/main/skills/seekagent/SKILL.md 中的说明为我安装 SeekAgent。将 Skill 安装到你支持的技能目录，并配置已发布的 @seekagent/cli 包。检查 Node.js 版本是否达到 24，并运行 npx @seekagent/cli providers 检查 Provider 配置。必要时引导我配置首选 Provider，不要要求我在对话中提供 API Key。最后确认 Skill 是否已就绪。
 ```
 
 配置完成后：
