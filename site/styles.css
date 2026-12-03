@@ -43,7 +43,7 @@ h3 { font-size: var(--subheading); }
 .topbar { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; letter-spacing: -.055em; white-space: nowrap; }
 .brand img { display: block; width: 34px; height: 34px; }
-.nav { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); font-size: var(--small); font-weight: 650; }
+.nav { display: flex; align-items: center; flex-wrap: wrap; gap: clamp(14px, 2vw, 28px); font-size: var(--small); font-weight: 650; }
 .nav a { transition: color .2s ease; }
 .nav a:hover, .text-link:hover { color: var(--accent-deep); }
 .nav-github { padding: 10px 16px; background: var(--tone); border-radius: var(--radius); white-space: nowrap; }
@@ -192,6 +192,9 @@ figcaption { margin-top: 12px; font-size: var(--small); color: var(--muted); }
 .agent-contract dt { font-size: var(--subheading); font-weight: 700; letter-spacing: -.03em; }
 .agent-contract dd { margin: 0; color: var(--muted); max-width: 52ch; }
 @media (max-width: 1000px) {
+  .topbar { flex-wrap: wrap; gap: 8px; padding-block: 18px 10px; }
+  .nav { flex-basis: 100%; justify-content: space-between; gap: 4px 16px; }
+  .nav a { display: inline-flex; align-items: center; min-height: 40px; }
   .reliability { gap: 24px; }
   .install-line { flex-direction: column; }
   .hero { grid-template-columns: 1fr; }
@@ -216,12 +219,12 @@ figcaption { margin-top: 12px; font-size: var(--small); color: var(--muted); }
   .demo-setup { padding-bottom: 6px; }
   .contracts { grid-template-columns: 1fr; }
   .contract { padding: 16px; }
-  .topbar { min-height: 70px; gap: 12px; }
+  .topbar { position: relative; min-height: 70px; gap: 10px; }
+  .topbar .brand { min-height: 40px; }
   .brand { font-size: 19px; gap: 8px; }
   .brand img { width: 28px; height: 28px; }
-  .nav { gap: 10px; }
-  .nav a:not(.nav-github) { display: none; }
-  .nav-github { padding: 8px 12px; font-size: 13px; }
+  .nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; font-size: 13px; }
+  .nav-github { position: absolute; top: 18px; right: 0; padding: 8px 12px; font-size: 13px; }
   .hero { gap: 8px; padding: 8px 0 16px; }
   .hero-copy { padding: 26px 20px; min-height: auto; }
   .hero-copy p { margin-top: 18px; }

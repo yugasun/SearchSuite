@@ -22,7 +22,12 @@
     <header class="wrap topbar">
       <a class="brand" href="#main" aria-label="SearchSuite home"><img src="favicon.svg" width="34" height="34" alt="" />SearchSuite</a>
       <nav class="nav" aria-label="Main navigation">
-        <a href="#quick-start">Get started</a><a href="#providers">Providers</a><a href="#reliability">Backups</a>
+        <a href="#quick-start">Get started</a>
+        <a href="#agents">Agents</a>
+        <a href="#providers">Providers</a>
+        <a href="#reliability">Backups</a>
+        <a href="#architecture">Architecture</a>
+        <a href="https://github.com/yugasun/SearchSuite/tree/main/docs">Docs</a>
         <a class="nav-github" href="https://github.com/yugasun/SearchSuite">GitHub</a>
       </nav>
     </header>
@@ -79,6 +84,62 @@ console.log(response.results)</code></pre>
         <div class="fact"><strong>0</strong><span>SDK runtime dependencies</span></div>
         <div class="fact"><strong>2</strong><span>Interfaces: SDK + CLI</span></div>
       </div>
+      <section id="quick-start" class="wrap section" aria-labelledby="quick-title">
+        <div class="section-head enter"><h2 id="quick-title">Two ways in.<br />The same search.</h2><p>Keep the SDK in your application, or let a terminal command do the work. Both use your own provider credentials.</p></div>
+        <div class="install-grid">
+          <article class="install-path enter">
+            <h3>Build with TypeScript.</h3><p>Install the zero-dependency SDK. Choose an engine and let TypeScript guide your provider options.</p>
+            <div class="install-line" data-ui><code id="install-code">npm install searchsuite</code><button class="copy-button" type="button" aria-live="polite" data-copy="install-code">Copy install</button></div>
+            <p class="setup-note">Node.js 24+ · ESM only. The SDK reads environment variables; use <code>node --env-file=.env</code> to load a local file.</p>
+            <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md">SDK getting started ↗</a>
+          </article>
+          <article class="install-path enter">
+            <h3>Work from the terminal.</h3><p>Search, fetch page content and configure ordered backups directly with <code>@searchsuite/cli</code>. No application code needed.</p>
+            <div class="install-line" data-ui><code id="cli-command-code">npx @searchsuite/cli search "Node.js documentation" --provider tavily --max-results 5</code><button class="copy-button" type="button" aria-live="polite" data-copy="cli-command-code">Copy command</button></div>
+            <p class="setup-note">Node.js 24+ · Uses your provider credentials and returns JSON by default.</p>
+            <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md">Explore CLI commands ↗</a>
+          </article>
+        </div>
+        <div class="setup-strip enter">
+          <div><h3>Your keys. Your providers.</h3><p>The CLI reads the current directory’s <code>.env</code>. Explicit arguments take priority over command defaults, then the first eligible configured provider. Backups are always explicit.</p></div>
+          <div class="code-panel" data-ui><div class="code-header"><span>.env · example configuration</span><button class="copy-button" type="button" aria-live="polite" data-copy="env-code">Copy configuration</button></div><pre><code id="env-code">TAVILY_API_KEY=&lt;your-api-key&gt;
+SEARCHSUITE_ENGINE=tavily:basic
+SEARCHSUITE_FETCH_PROVIDER=tavily</code></pre></div>
+        </div>
+        <div class="onboarding-line enter"><p>Need an API key? Get official setup instructions and optionally open the provider’s key page. No key storage or automatic login.</p><div class="install-line" data-ui><code id="auth-code">npx @searchsuite/cli auth tavily --open</code><button class="copy-button" type="button" aria-live="polite" data-copy="auth-code">Copy setup command</button></div></div>
+      </section>
+      <section id="agents" class="wrap section agent-section" aria-labelledby="agent-title">
+        <div class="section-head enter"><h2 id="agent-title">Fits your agent.<br />Stays your choice.</h2><p>A reusable <a href="https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md">SearchSuite skill</a> gives shell-capable agents the CLI workflow. Or call the SDK from your own tools—no agent framework dependency.</p></div>
+        <div class="agent-install dark enter">
+          <div class="agent-install-copy"><h3>Let your agent set it up.</h3><p>Copy this prompt into your coding agent to install SearchSuite as a reusable search skill.</p></div>
+          <div class="code-panel" data-ui>
+            <div class="code-header"><span>Installation prompt</span><button class="copy-button" type="button" aria-live="polite" data-copy="agent-prompt">Copy prompt</button></div>
+            <p id="agent-prompt" class="prompt-text">Install SearchSuite for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md. Install the skill in your supported skill directory and set up the published @searchsuite/cli package. Check Node.js 24+ and run npx @searchsuite/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.</p>
+          </div>
+        </div>
+        <dl class="agent-contract enter">
+          <div><dt>Machine-readable output</dt><dd>Normalized JSON on stdout. Safe diagnostics on stderr. Provider raw payloads stay out of CLI output.</dd></div>
+          <div><dt>Predictable execution</dt><dd>Explicit providers and backups, strict capability validation, bounded timeouts and cooperative cancellation.</dd></div>
+          <div><dt>Clear next steps</dt><dd>Stable exit statuses and official setup guidance help your agent handle a missing key or an invalid request.</dd></div>
+        </dl>
+      </section>
+      <section id="providers" class="wrap section" aria-labelledby="providers-title">
+        <div class="provider-grid" data-ui>
+          <div class="provider-intro enter"><h2 id="providers-title">Choose your provider.</h2><p>Every adapter returns a common search response. Pick a provider below to build its request example.</p></div>
+          <button type="button" class="provider-tile" data-provider="baidu" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-baidu-color" /></svg><span><span class="provider-name">Baidu</span><span class="provider-role">Search</span></span></button>
+          <button type="button" class="provider-tile" data-provider="doubao" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-doubao-color" /></svg><span><span class="provider-name">Doubao</span><span class="provider-role">Search</span></span></button>
+          <button type="button" class="provider-tile" data-provider="tavily" aria-pressed="true"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-tavily-color" /></svg><span><span class="provider-name">Tavily</span><span class="provider-role">Search + fetch</span></span></button>
+          <button type="button" class="provider-tile" data-provider="exa" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-exa-color" /></svg><span><span class="provider-name">Exa</span><span class="provider-role">Search + fetch</span></span></button>
+          <button type="button" class="provider-tile" data-provider="serper" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-serper" /></svg><span><span class="provider-name">Serper</span><span class="provider-role">Search</span></span></button>
+          <button type="button" class="provider-tile" data-provider="deepseek" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-deepseek-color" /></svg><span><span class="provider-name">DeepSeek</span><span class="provider-role">Search + fetch</span></span></button>
+          <button type="button" class="provider-tile" data-provider="zhipu" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-zhipu-color" /></svg><span><span class="provider-name">Zhipu</span><span class="provider-role">Search + fetch</span></span></button>
+          <button type="button" class="provider-tile" data-provider="bocha" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-bocha-color" /></svg><span><span class="provider-name">Bocha</span><span class="provider-role">Search</span></span></button>
+          <button type="button" class="provider-tile" data-provider="alibaba" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-alibabacloud-color" /></svg><span><span class="provider-name">Alibaba</span><span class="provider-role">Search</span></span></button>
+          <button type="button" class="provider-tile" data-provider="anysearch" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-anysearch" /></svg><span><span class="provider-name">AnySearch</span><span class="provider-role">Search</span></span></button>
+          <button type="button" class="provider-tile" data-provider="tinyfish" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-tinyfish" /></svg><span><span class="provider-name">TinyFish</span><span class="provider-role">Search + fetch</span></span></button>
+          <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md">Compare capabilities <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a>
+        </div>
+      </section>
       <section id="reliability" class="wrap section reliability" aria-labelledby="reliability-title">
         <div class="reliability-copy enter">
           <h2 id="reliability-title">A backup plan.<br />Not a guessing game.</h2>
@@ -133,62 +194,6 @@ console.log(response.results)</code></pre>
           </div>
           <a class="text-link" style="margin-top:20px" href="https://github.com/yugasun/SearchSuite/blob/main/docs/api-reference.md">Read the API reference <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a>
         </div>
-      </section>
-      <section id="providers" class="wrap section" aria-labelledby="providers-title">
-        <div class="provider-grid" data-ui>
-          <div class="provider-intro enter"><h2 id="providers-title">Choose your provider.</h2><p>Every adapter returns a common search response. Pick a provider below to build its request example.</p></div>
-          <button type="button" class="provider-tile" data-provider="baidu" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-baidu-color" /></svg><span><span class="provider-name">Baidu</span><span class="provider-role">Search</span></span></button>
-          <button type="button" class="provider-tile" data-provider="doubao" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-doubao-color" /></svg><span><span class="provider-name">Doubao</span><span class="provider-role">Search</span></span></button>
-          <button type="button" class="provider-tile" data-provider="tavily" aria-pressed="true"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-tavily-color" /></svg><span><span class="provider-name">Tavily</span><span class="provider-role">Search + fetch</span></span></button>
-          <button type="button" class="provider-tile" data-provider="exa" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-exa-color" /></svg><span><span class="provider-name">Exa</span><span class="provider-role">Search + fetch</span></span></button>
-          <button type="button" class="provider-tile" data-provider="serper" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-serper" /></svg><span><span class="provider-name">Serper</span><span class="provider-role">Search</span></span></button>
-          <button type="button" class="provider-tile" data-provider="deepseek" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-deepseek-color" /></svg><span><span class="provider-name">DeepSeek</span><span class="provider-role">Search + fetch</span></span></button>
-          <button type="button" class="provider-tile" data-provider="zhipu" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-zhipu-color" /></svg><span><span class="provider-name">Zhipu</span><span class="provider-role">Search + fetch</span></span></button>
-          <button type="button" class="provider-tile" data-provider="bocha" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-bocha-color" /></svg><span><span class="provider-name">Bocha</span><span class="provider-role">Search</span></span></button>
-          <button type="button" class="provider-tile" data-provider="alibaba" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-alibabacloud-color" /></svg><span><span class="provider-name">Alibaba</span><span class="provider-role">Search</span></span></button>
-          <button type="button" class="provider-tile" data-provider="anysearch" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-anysearch" /></svg><span><span class="provider-name">AnySearch</span><span class="provider-role">Search</span></span></button>
-          <button type="button" class="provider-tile" data-provider="tinyfish" aria-pressed="false"><svg class="provider-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="docs/architecture.svg#icon-tinyfish" /></svg><span><span class="provider-name">TinyFish</span><span class="provider-role">Search + fetch</span></span></button>
-          <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md">Compare capabilities <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a>
-        </div>
-      </section>
-      <section id="quick-start" class="wrap section" aria-labelledby="quick-title">
-        <div class="section-head enter"><h2 id="quick-title">Two ways in.<br />The same search.</h2><p>Keep the SDK in your application, or let a terminal command do the work. Both use your own provider credentials.</p></div>
-        <div class="install-grid">
-          <article class="install-path enter">
-            <h3>Build with TypeScript.</h3><p>Install the zero-dependency SDK. Choose an engine and let TypeScript guide your provider options.</p>
-            <div class="install-line" data-ui><code id="install-code">npm install searchsuite</code><button class="copy-button" type="button" aria-live="polite" data-copy="install-code">Copy install</button></div>
-            <p class="setup-note">Node.js 24+ · ESM only. The SDK reads environment variables; use <code>node --env-file=.env</code> to load a local file.</p>
-            <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md">SDK getting started ↗</a>
-          </article>
-          <article class="install-path enter">
-            <h3>Work from the terminal.</h3><p>Search, fetch page content and configure ordered backups directly with <code>@searchsuite/cli</code>. No application code needed.</p>
-            <div class="install-line" data-ui><code id="cli-command-code">npx @searchsuite/cli search "Node.js documentation" --provider tavily --max-results 5</code><button class="copy-button" type="button" aria-live="polite" data-copy="cli-command-code">Copy command</button></div>
-            <p class="setup-note">Node.js 24+ · Uses your provider credentials and returns JSON by default.</p>
-            <a class="text-link" href="https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md">Explore CLI commands ↗</a>
-          </article>
-        </div>
-        <div class="setup-strip enter">
-          <div><h3>Your keys. Your providers.</h3><p>The CLI reads the current directory’s <code>.env</code>. Explicit arguments take priority over command defaults, then the first eligible configured provider. Backups are always explicit.</p></div>
-          <div class="code-panel" data-ui><div class="code-header"><span>.env · example configuration</span><button class="copy-button" type="button" aria-live="polite" data-copy="env-code">Copy configuration</button></div><pre><code id="env-code">TAVILY_API_KEY=&lt;your-api-key&gt;
-SEARCHSUITE_ENGINE=tavily:basic
-SEARCHSUITE_FETCH_PROVIDER=tavily</code></pre></div>
-        </div>
-        <div class="onboarding-line enter"><p>Need an API key? Get official setup instructions and optionally open the provider’s key page. No key storage or automatic login.</p><div class="install-line" data-ui><code id="auth-code">npx @searchsuite/cli auth tavily --open</code><button class="copy-button" type="button" aria-live="polite" data-copy="auth-code">Copy setup command</button></div></div>
-      </section>
-      <section id="agents" class="wrap section agent-section" aria-labelledby="agent-title">
-        <div class="section-head enter"><h2 id="agent-title">Fits your agent.<br />Stays your choice.</h2><p>A reusable <a href="https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md">SearchSuite skill</a> gives shell-capable agents the CLI workflow. Or call the SDK from your own tools—no agent framework dependency.</p></div>
-        <div class="agent-install dark enter">
-          <div class="agent-install-copy"><h3>Let your agent set it up.</h3><p>Copy this prompt into your coding agent to install SearchSuite as a reusable search skill.</p></div>
-          <div class="code-panel" data-ui>
-            <div class="code-header"><span>Installation prompt</span><button class="copy-button" type="button" aria-live="polite" data-copy="agent-prompt">Copy prompt</button></div>
-            <p id="agent-prompt" class="prompt-text">Install SearchSuite for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md. Install the skill in your supported skill directory and set up the published @searchsuite/cli package. Check Node.js 24+ and run npx @searchsuite/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.</p>
-          </div>
-        </div>
-        <dl class="agent-contract enter">
-          <div><dt>Machine-readable output</dt><dd>Normalized JSON on stdout. Safe diagnostics on stderr. Provider raw payloads stay out of CLI output.</dd></div>
-          <div><dt>Predictable execution</dt><dd>Explicit providers and backups, strict capability validation, bounded timeouts and cooperative cancellation.</dd></div>
-          <div><dt>Clear next steps</dt><dd>Stable exit statuses and official setup guidance help your agent handle a missing key or an invalid request.</dd></div>
-        </dl>
       </section>
       <div class="wrap closing enter"><h2>One provider.<br />Your backup plan.</h2><a class="button" href="#quick-start">Start with SearchSuite <svg class="arrow-icon" aria-hidden="true"><use href="#arrow-right" /></svg></a></div>
     </main>
