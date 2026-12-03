@@ -1,6 +1,6 @@
 {
   "name": "@searchsuite/cli",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Command-line interface for SearchSuite: search, ordered backups and page-content fetch across eleven providers.",
   "keywords": [
     "searchsuite",
