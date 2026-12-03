@@ -1,16 +1,18 @@
-# @searchsuite/cli
+# @seekagent/cli
 
-[SearchSuite](https://github.com/yugasun/SearchSuite) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [CLI guide](https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md) · [Agent skill](https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md)
+[SeekAgent](https://github.com/yugasun/SearchSuite) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [CLI guide](https://github.com/yugasun/SearchSuite/blob/main/docs/cli.md) · [Agent skill](https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md)
 
-Web search, ordered backups and page-content retrieval from the terminal. Built on Commander and the `searchsuite` SDK, with normalized JSON output for scripts and AI agents. Requires Node.js 24+.
+Web search, ordered backups and page-content retrieval from the terminal. Built on Commander and the `@seekagent/sdk` SDK, with normalized JSON output for scripts and AI agents. Requires Node.js 24+.
+
+> **Migration:** This package replaces `@searchsuite/cli`; its executable is `seekagent` rather than `searchsuite`. Rename the CLI configuration prefix `SEARCHSUITE_` to `SEEKAGENT_` (provider API key variables are unchanged). It uses the new `@seekagent/sdk` package, not the old `searchsuite` package. No legacy aliases are provided.
 
 ## Quick start
 
 Run directly with npx, without a global installation:
 
 ```sh
-npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --format text
+npx @seekagent/cli providers --format text
+npx @seekagent/cli auth tavily --format text
 ```
 
 These commands list supported providers and show official API key setup pages without making provider requests. Add `--open` to `auth` to request a browser launch; credential status only reflects local configuration, not actual key validity.
@@ -22,10 +24,10 @@ TAVILY_API_KEY=<your-api-key>
 ```
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5
+npx @seekagent/cli search Node.js documentation --provider tavily --max-results 5
 ```
 
-Alternatively, install globally with `npm install -g @searchsuite/cli` and run `searchsuite`.
+Alternatively, install globally with `npm install -g @seekagent/cli` and run `seekagent`.
 
 The [interactive snippet builder](https://searchsuite.vercel.app/#demo) generates CLI or TypeScript examples locally in your browser without API keys or provider requests.
 
@@ -42,14 +44,14 @@ Use `--help` on any command for available options.
 
 ```sh
 # Explicit mode
-npx @searchsuite/cli search Node.js documentation --engine tavily:advanced
+npx @seekagent/cli search Node.js documentation --engine tavily:advanced
 
 # Ordered backups (configure credentials for each provider)
-npx @searchsuite/cli search Node.js documentation --provider tavily \
+npx @seekagent/cli search Node.js documentation --provider tavily \
   --backup tinyfish --backup exa:neural --timeout-ms 15000
 
 # Retrieve page content
-npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tavily --format text
+npx @seekagent/cli fetch https://nodejs.org/en/learn --provider tavily --format text
 ```
 
 Only `--backup` enables failover. Routes run sequentially, at most eight in total, within the shared timeout. Rate limits, retryable unavailable errors, per-attempt timeouts and quota exhaustion may trigger the next route. Success (including empty results), authentication, validation errors and caller cancellation stop execution. There are no implicit backups or same-route retries.
@@ -57,19 +59,19 @@ Only `--backup` enables failover. Routes run sequentially, at most eight in tota
 ## Provider selection and credentials
 
 1. Explicit `--provider` or `--engine` (search only).
-2. Command-specific environment default: `SEARCHSUITE_ENGINE` or `SEARCHSUITE_FETCH_PROVIDER`.
+2. Command-specific environment default: `SEEKAGENT_ENGINE` or `SEEKAGENT_FETCH_PROVIDER`.
 3. First eligible configured provider in catalog order, as shown by `providers`.
 
 The CLI reads recognized settings from `.env` in the current directory; existing environment variables take precedence. `--api-key` can override the selected primary provider credential when a selector is given, but environment credentials are recommended to avoid exposing keys in shell history. Backups are never inferred from configured credentials. AnySearch supports anonymous search only when selected explicitly.
 
-Search is supported by eleven providers; fetch is supported by Tavily, Exa, DeepSeek, Zhipu and TinyFish. Alibaba additionally requires `SEARCHSUITE_ALIBABA_BASE_URL`, the workspace origin. See the [provider guide](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md) for credentials, engines and capabilities.
+Search is supported by eleven providers; fetch is supported by Tavily, Exa, DeepSeek, Zhipu and TinyFish. Alibaba additionally requires `SEEKAGENT_ALIBABA_BASE_URL`, the workspace origin. See the [provider guide](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md) for credentials, engines and capabilities.
 
 ## Install with an agent
 
 Copy this prompt into your coding agent:
 
 ```text
-Install SearchSuite for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md. Install the skill in your supported skill directory and set up the published @searchsuite/cli package. Check Node.js 24+ and run npx @searchsuite/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
+Install SeekAgent for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md. Install the skill in your supported skill directory and set up the published @seekagent/cli package. Check Node.js 24+ and run npx @seekagent/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
 ```
 
 ## Output and exit status

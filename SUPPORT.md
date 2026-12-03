@@ -1,6 +1,6 @@
 # Support
 
-SearchSuite is pre-release, community-maintained software. There is no guaranteed
+SeekAgent is pre-release, community-maintained software. There is no guaranteed
 support or response time.
 
 ## Start with the documentation
@@ -20,11 +20,11 @@ Before opening a report, check:
 Use the [GitHub issue chooser](https://github.com/yugasun/SearchSuite/issues/new/choose)
 for:
 
-- reproducible SearchSuite SDK bugs;
+- reproducible SeekAgent SDK bugs;
 - provider request or response compatibility regressions; and
 - focused feature or provider requests within the project scope.
 
-Include the SearchSuite commit or package version, Node.js version, engine,
+Include the SeekAgent commit or package version, Node.js version, engine,
 expected and actual behavior, and the smallest reproducible example. Sanitize
 all examples and logs. Never include provider keys, authorization headers,
 cookies, `.env` contents, personal queries, account details, or unsanitized
@@ -34,9 +34,9 @@ provider/`raw` payloads.
 
 Contact the upstream provider for outages, dashboard or account access,
 subscriptions, billing, quotas, credential issuance, and product availability.
-SearchSuite maintainers cannot inspect or change a provider account.
+SeekAgent maintainers cannot inspect or change a provider account.
 
-If an upstream API change appears to break SearchSuite, open a sanitized
+If an upstream API change appears to break SeekAgent, open a sanitized
 provider compatibility report through the issue chooser after checking the
 provider's service status.
 

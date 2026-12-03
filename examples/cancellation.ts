@@ -1,6 +1,6 @@
-import { SearchAbortedError, SearchSuite } from 'searchsuite'
+import { SearchAbortedError, SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const controller = new AbortController()
 const request = client.search({
   provider: 'serper',

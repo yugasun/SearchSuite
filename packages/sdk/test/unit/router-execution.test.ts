@@ -1,8 +1,8 @@
 import {
   AuthenticationError, ConfigurationError, InvalidRequestError, ProviderUnavailableError,
-  QuotaExceededError, RateLimitError, SearchAbortedError, SearchRouter, SearchSuite,
+  QuotaExceededError, RateLimitError, SearchAbortedError, SearchRouter, SeekAgent,
   SearchTimeoutError,
-  type SearchSuiteError, type SearchExecutionOptions, type SearchRoute,
+  type SeekAgentError, type SearchExecutionOptions, type SearchRoute,
 } from '../../src/index.js'
 import { createProviderRegistry } from '../../src/registry.js'
 import { createTavilyProvider } from '../../src/providers/tavily.js'
@@ -17,7 +17,7 @@ const routes = [
 
 function setup(execution: SearchExecutionOptions | undefined = undefined, configuredRoutes: readonly SearchRoute[] = routes, timeoutMs = 1000) {
   const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async url => Response.json(String(url).includes('tinyfish') ? tinyfishResponse : tavilyResponse))
-  const client = new SearchSuite({ fetch, timeoutMs, providers: { tavily: { apiKey: 'test-key' }, tinyfish: { apiKey: 'test-key' } } }, createProviderRegistry({ tavily: createTavilyProvider, tinyfish: createTinyFishProvider }))
+  const client = new SeekAgent({ fetch, timeoutMs, providers: { tavily: { apiKey: 'test-key' }, tinyfish: { apiKey: 'test-key' } } }, createProviderRegistry({ tavily: createTavilyProvider, tinyfish: createTinyFishProvider }))
   return { fetch, client, router: new SearchRouter({ client, routes: configuredRoutes, ...(execution === undefined ? {} : { execution }) }) }
 }
 
@@ -50,7 +50,7 @@ test('fails over network failures and keeps the normalized response contract', a
 test.each([[401, AuthenticationError], [403, AuthenticationError], [400, InvalidRequestError], [422, InvalidRequestError], [404, ProviderUnavailableError]] as const)('stops on terminal HTTP %s and preserves the error class/context', async (status, ErrorType) => {
   const { router, fetch } = setup()
   fetch.mockResolvedValueOnce(Response.json({}, { status }))
-  const error = await router.search({ query: 'hello' }).catch(error => error as SearchSuiteError)
+  const error = await router.search({ query: 'hello' }).catch(error => error as SeekAgentError)
   expect(error).toBeInstanceOf(ErrorType)
   expect(error).toMatchObject({ provider: 'tavily', statusCode: status, routing: { routeId: 'primary', requestCount: 1, attempts: [{ outcome: 'error' }] } })
   expect(fetch).toHaveBeenCalledTimes(1)
@@ -72,12 +72,12 @@ test('does not retry a route and propagates the last error with complete trace w
   const { router, fetch } = setup({ maxAttempts: 8 })
   // Return a fresh body for each invocation.
   fetch.mockImplementation(async () => Response.json({}, { status: 429 }))
-  const error = await router.search({ query: 'hello' }).catch(error => error as SearchSuiteError)
+  const error = await router.search({ query: 'hello' }).catch(error => error as SeekAgentError)
   expect(error).toBeInstanceOf(RateLimitError)
   expect(error.provider).toBe('tinyfish')
   expect(error.routing).toMatchObject({ routeId: 'backup', requestCount: 2 })
   expect(error.routing?.attempts?.map((attempt: { routeId: string }) => attempt.routeId)).toEqual(['primary', 'backup'])
-  expect((error as SearchSuiteError).toJSON()).toMatchObject({ routing: { requestCount: 2 } })
+  expect((error as SeekAgentError).toJSON()).toMatchObject({ routing: { requestCount: 2 } })
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
@@ -103,11 +103,11 @@ test('first-attempt success skips backups, and separate modes of the same provid
 
 test('local validation failures count zero upstream requests and never fail over', async () => {
   const { router, fetch } = setup()
-  const error = await router.search({ query: 'hello', maxResults: 0 }).catch(error => error as SearchSuiteError)
+  const error = await router.search({ query: 'hello', maxResults: 0 }).catch(error => error as SeekAgentError)
   expect(error).toBeInstanceOf(InvalidRequestError)
   expect(error.routing).toMatchObject({ requestCount: 0, attempts: [{ outcome: 'error', requestCount: 0 }] })
   expect(fetch).not.toHaveBeenCalled()
-  const missing = new SearchRouter({ client: new SearchSuite(), routes: [{ id: 'missing', provider: 'tavily' }], execution: { maxAttempts: 2 } })
+  const missing = new SearchRouter({ client: new SeekAgent(), routes: [{ id: 'missing', provider: 'tavily' }], execution: { maxAttempts: 2 } })
   vi.stubEnv('TAVILY_API_KEY', '')
   await expect(missing.search({ query: 'hello' })).rejects.toBeInstanceOf(ConfigurationError)
   vi.unstubAllEnvs()
@@ -115,7 +115,7 @@ test('local validation failures count zero upstream requests and never fail over
 
 test('strict unsupported capabilities stop before HTTP and do not switch provider', async () => {
   const fetch = vi.fn<typeof globalThis.fetch>()
-  const client = new SearchSuite({ fetch, unsupportedParamMode: 'strict', providers: { exa: { apiKey: 'test-key' } } })
+  const client = new SeekAgent({ fetch, unsupportedParamMode: 'strict', providers: { exa: { apiKey: 'test-key' } } })
   const router = new SearchRouter({ client, execution: { maxAttempts: 2 }, routes: [
     { id: 'exa', provider: 'exa' }, { id: 'backup', provider: 'tavily' },
   ] })
@@ -194,7 +194,7 @@ test('concurrent searches keep request counters and cached adapters isolated', a
 
 test('cached providers using their factory fetch count each concurrent execution separately', async () => {
   const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({}))
-  const client = new SearchSuite({ fetch }, createProviderRegistry({ tavily: context => ({
+  const client = new SeekAgent({ fetch }, createProviderRegistry({ tavily: context => ({
     id: 'tavily',
     capabilities: { includeDomains: false, excludeDomains: false, timeRange: false, content: false, score: false },
     async search(request) {
@@ -225,7 +225,7 @@ test('core per-call timeout overrides both provider-first and engine calls witho
 
 test('raw abort rejections from injected providers keep timeout and caller cancellation distinct', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
-  const client = new SearchSuite({}, createProviderRegistry({ tavily: () => ({
+  const client = new SeekAgent({}, createProviderRegistry({ tavily: () => ({
     id: 'tavily',
     capabilities: { includeDomains: false, excludeDomains: false, timeRange: false, content: false, score: false },
     search: async (_request, context) => new Promise<never>((_resolve, reject) => {

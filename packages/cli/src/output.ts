@@ -1,10 +1,10 @@
-import { SearchSuiteError, type FetchResponse, type RoutedSearchResponse, type SearchRouteDecision, type SearchResponse, type SearchWarning } from 'searchsuite'
+import { SeekAgentError, type FetchResponse, type RoutedSearchResponse, type SearchRouteDecision, type SearchResponse, type SearchWarning } from '@seekagent/sdk'
 import { CliUsageError, type OutputFormat } from './errors.js'
 import { setupGuidance } from './onboarding.js'
 
-type SearchErrorCode = SearchSuiteError['code']
+type SearchErrorCode = SeekAgentError['code']
 const messages: Record<SearchErrorCode, string> = {
-  SEARCH_SUITE_ERROR: 'SearchSuite execution failed.',
+  SEEK_AGENT_ERROR: 'SeekAgent execution failed.',
   CONFIGURATION_ERROR: 'Provider configuration is missing or invalid. Check the credential and endpoint settings.',
   INVALID_ENGINE: 'Unknown or invalid search provider or engine. See search --help.',
   UNSUPPORTED_CAPABILITY: 'The selected provider does not support a requested capability.',
@@ -78,7 +78,7 @@ export function formatWarning(warning: SearchWarning, format: OutputFormat): str
 }
 
 export function formatError(error: unknown, format: OutputFormat): { output: string; exitCode: number } {
-  const sdk = error instanceof SearchSuiteError ? error : undefined
+  const sdk = error instanceof SeekAgentError ? error : undefined
   const usage = error instanceof CliUsageError
   const code = sdk?.code ?? (usage ? 'CLI_USAGE_ERROR' : 'CLI_ERROR')
   const message = sdk ? messages[sdk.code] : usage ? error.message : 'Unexpected CLI failure.'

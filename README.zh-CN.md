@@ -1,24 +1,31 @@
-# SearchSuite
+# SeekAgent
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/brand/logo-dark.svg">
+  <img src="site/brand/logo.svg" width="240" alt="SeekAgent">
+</picture>
 
 [English](README.md) · [项目主页](https://searchsuite.vercel.app) · [交互式代码示例](https://searchsuite.vercel.app/#demo) · [开发文档](docs/README.md)
 
 [![CI](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/searchsuite?label=SDK)](https://www.npmjs.com/package/searchsuite)
+[![npm](https://img.shields.io/npm/v/@seekagent/sdk?label=SDK)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
 ![ESM only](https://img.shields.io/badge/modules-ESM--only-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**面向 AI Agent 和 TypeScript 应用的统一网页搜索与正文获取工具。**
+**面向 AI Agent 的可靠搜索。**
 
 通过统一接口接入 **11 家搜索服务**和 **5 家网页内容服务**。选择自己喜欢的搜索引擎，无需重写应用即可切换 Provider，也可以配置有序主备，提高搜索可靠性。
+
+> **从 SearchSuite 迁移？** SeekAgent 的新包为 `@seekagent/sdk` 0.6.0 和 `@seekagent/cli` 0.1.0。将旧 SDK 的 `searchsuite`（含 `searchsuite/catalog`）导入改为 `@seekagent/sdk`（或 `@seekagent/sdk/catalog`），并将 `SearchSuite`、`SearchSuiteOptions`、`SearchSuiteError` 分别改为 `SeekAgent`、`SeekAgentOptions`、`SeekAgentError`。通用错误码改为 `SEEK_AGENT_ERROR`。将旧 CLI 包 `@searchsuite/cli` 改为 `@seekagent/cli`，命令 `searchsuite` 改为 `seekagent`，CLI 配置前缀从 `SEARCHSUITE_` 改为 `SEEKAGENT_`。各 Provider 的 API Key 环境变量不变。原 `searchsuite` npm 包保持独立且不做修改；新包不提供旧名称别名。
 
 ## 选择接入方式
 
 | 使用场景 | 接入方式 |
 | --- | --- |
-| 在 TypeScript / Node.js 应用中搜索和获取网页内容 | [`searchsuite`](packages/sdk/README.zh-CN.md) — 零运行时依赖 SDK，已发布至 npm |
-| 在终端中搜索、获取正文或配置有序主备 | [`@searchsuite/cli`](packages/cli/README.md) — 独立 CLI |
-| 为支持 Shell 的 AI Agent 提供可复用搜索能力 | [SearchSuite Skill](skills/searchsuite/SKILL.md) — 基于 CLI |
+| 在 TypeScript / Node.js 应用中搜索和获取网页内容 | [`@seekagent/sdk`](packages/sdk/README.zh-CN.md) — 零运行时依赖 SDK |
+| 在终端中搜索、获取正文或配置有序主备 | [`@seekagent/cli`](packages/cli/README.md) — 独立 CLI |
+| 为支持 Shell 的 AI Agent 提供可复用搜索能力 | [SeekAgent Skill](skills/seekagent/SKILL.md) — 基于 CLI |
 
 需要 Node.js 24 或更高版本，SDK 仅支持 ESM。通过[交互式代码示例](https://searchsuite.vercel.app/#demo)，可在浏览器中配置搜索、网页内容获取或有序主备切换，并复制 CLI 或 TypeScript 代码。示例在本地生成，不发起 Provider 请求，也不需要 API Key。
 
@@ -29,8 +36,8 @@
 无需全局安装，即可查看支持的 Provider 和官方 API Key 获取指引：
 
 ```sh
-npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --format text
+npx @seekagent/cli providers --format text
+npx @seekagent/cli auth tavily --format text
 ```
 
 `providers` 和 `auth` 展示本地配置状态和官方 API Key 获取页面，不调用 Provider API，也不验证凭据。为 `auth` 添加 `--open` 可请求打开浏览器。
@@ -44,28 +51,28 @@ TAVILY_API_KEY=<your-api-key>
 执行搜索和网页内容获取：
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5
-npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tavily --format text
+npx @seekagent/cli search Node.js documentation --provider tavily --max-results 5
+npx @seekagent/cli fetch https://nodejs.org/en/learn --provider tavily --format text
 ```
 
-未显式指定 Provider 时，CLI 依次使用命令对应的环境变量默认值（`SEARCHSUITE_ENGINE` 或 `SEARCHSUITE_FETCH_PROVIDER`）、Provider 列表中首个符合条件且已配置凭据的服务。不隐式添加备用 Provider。建议使用环境变量而非命令行参数传入密钥，避免泄露到 Shell 历史记录中。
+未显式指定 Provider 时，CLI 依次使用命令对应的环境变量默认值（`SEEKAGENT_ENGINE` 或 `SEEKAGENT_FETCH_PROVIDER`）、Provider 列表中首个符合条件且已配置凭据的服务。不隐式添加备用 Provider。建议使用环境变量而非命令行参数传入密钥，避免泄露到 Shell 历史记录中。
 
-也可以通过 `npm install -g @searchsuite/cli` 全局安装，然后直接使用 `searchsuite` 命令。
+也可以通过 `npm install -g @seekagent/cli` 全局安装，然后直接使用 `seekagent` 命令。
 
 [CLI README →](packages/cli/README.md) · [CLI 完整指南 →](docs/cli.md)
 
 ### TypeScript SDK
 
 ```sh
-npm install searchsuite
+npm install @seekagent/sdk
 ```
 
 在服务端环境中配置 `TAVILY_API_KEY` 后：
 
 ```ts
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const response = await client.search({
   engine: 'tavily:advanced',
   query: 'Recent advances in AI agent search',
@@ -107,14 +114,14 @@ console.log(page.body.content)
 | AnySearch | `web` | — | `ANYSEARCH_API_KEY`（可选） |
 | TinyFish | `web` | 支持 | `TINYFISH_API_KEY` |
 
-阿里云还需配置工作空间的 endpoint origin（SDK 中为 `baseUrl`，CLI 中为 `SEARCHSUITE_ALIBABA_BASE_URL`）。AnySearch 显式选择时支持匿名搜索。各 Provider 的能力、模式、结果条数限制及费用有所不同，请参阅 [Provider 指南](docs/providers.md)。也可以通过 `searchsuite/catalog` 在程序中读取 Provider 元数据。
+阿里云还需配置工作空间的 endpoint origin（SDK 中为 `baseUrl`，CLI 中为 `SEEKAGENT_ALIBABA_BASE_URL`）。AnySearch 显式选择时支持匿名搜索。各 Provider 的能力、模式、结果条数限制及费用有所不同，请参阅 [Provider 指南](docs/providers.md)。也可以通过 `@seekagent/sdk/catalog` 在程序中读取 Provider 元数据。
 
 ## 可靠搜索：显式主备切换
 
 选择一个主引擎并按顺序配置备用引擎。可选 Router 只在符合条件的失败发生时，按顺序尝试下一条路由。
 
 ```sh
-npx @searchsuite/cli search Node.js documentation \
+npx @seekagent/cli search Node.js documentation \
   --provider tavily --backup tinyfish --backup exa:neural \
   --max-results 5 --timeout-ms 15000
 ```
@@ -122,10 +129,10 @@ npx @searchsuite/cli search Node.js documentation \
 TypeScript 中使用相同的路由策略：
 
 ```ts
-import { SearchRouter, SearchSuite } from 'searchsuite'
+import { SearchRouter, SeekAgent } from '@seekagent/sdk'
 
 const router = new SearchRouter({
-  client: new SearchSuite(),
+  client: new SeekAgent(),
   routes: [
     { provider: 'tavily' },
     { provider: 'tinyfish' },
@@ -153,7 +160,7 @@ console.log(response.results, response.routing)
 直接将下面的安装 Prompt 发送给你的 AI Agent：
 
 ```text
-请根据 https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md 中的说明为我安装 SearchSuite。将 Skill 安装到你支持的技能目录，并配置已发布的 @searchsuite/cli 包。检查 Node.js 版本是否达到 24，并运行 npx @searchsuite/cli providers 检查 Provider 配置。必要时引导我配置首选 Provider，不要要求我在对话中提供 API Key。最后确认 Skill 是否已就绪。
+请根据 https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md 中的说明为我安装 SeekAgent。将 Skill 安装到你支持的技能目录，并配置已发布的 @seekagent/cli 包。检查 Node.js 版本是否达到 24，并运行 npx @seekagent/cli providers 检查 Provider 配置。必要时引导我配置首选 Provider，不要要求我在对话中提供 API Key。最后确认 Skill 是否已就绪。
 ```
 
 配置完成后：
@@ -171,11 +178,11 @@ CLI 严格校验能力，默认将标准化 JSON 写入 stdout，不包含 Provi
 | `2` | 参数或配置无效 |
 | `130` / `143` | 中断 / 终止 |
 
-[Agent 工作流 →](skills/searchsuite/SKILL.md) · [输出与退出码参考 →](docs/cli.md#output-and-exit-status)
+[Agent 工作流 →](skills/seekagent/SKILL.md) · [输出与退出码参考 →](docs/cli.md#output-and-exit-status)
 
 ## 设计原则
 
-![SearchSuite 架构图](docs/architecture.svg)
+![SeekAgent 架构图](docs/architecture.svg)
 
 - **尊重 Provider 原生能力与类型安全。** 保留服务专属参数，统一公共结果，但不假设所有引擎的能力完全相同。
 - **保持轻量。** SDK 使用原生 `fetch`、`AbortSignal` 和 ESM，零运行时依赖；Commander 仅存在于独立 CLI 包中。
@@ -188,8 +195,8 @@ CLI 严格校验能力，默认将标准化 JSON 写入 stdout，不包含 Provi
 
 ```text
 packages/
-├── sdk/       # searchsuite：Provider、客户端、Router、目录和测试
-└── cli/       # @searchsuite/cli：命令、输出、配置引导和测试
+├── sdk/       # @seekagent/sdk：Provider、客户端、Router、目录和测试
+└── cli/       # @seekagent/cli：命令、输出、配置引导和测试
 examples/      # 私有 workspace 示例项目
 docs/          # 公开文档
 skills/        # 可复用 Agent 工作流

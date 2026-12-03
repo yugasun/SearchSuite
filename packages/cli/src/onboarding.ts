@@ -1,4 +1,4 @@
-import type { ProviderId } from 'searchsuite'
+import type { ProviderId } from '@seekagent/sdk'
 import { CliUsageError, type OutputFormat } from './errors.js'
 import { catalogEntry, credentialEnvNames, isProviderId, providerIds, readApiKey, type Environment } from './providers.js'
 
@@ -22,15 +22,15 @@ export function setupGuidance(provider: ProviderId) {
     provider,
     setupUrl: providerSetupUrls[provider],
     credentialEnv: [...credentialEnvNames(provider)],
-    ...(provider === 'alibaba' ? { requiredEnv: ['SEARCHSUITE_ALIBABA_BASE_URL'] } : {}),
-    authCommand: `searchsuite auth ${provider} --open`,
+    ...(provider === 'alibaba' ? { requiredEnv: ['SEEKAGENT_ALIBABA_BASE_URL'] } : {}),
+    authCommand: `seekagent auth ${provider} --open`,
   }
 }
 
 function describeProvider(provider: ProviderId, env: Environment) {
   const entry = catalogEntry(provider)
   const hasKey = Boolean(readApiKey(provider, env))
-  const hasEndpoint = !entry.endpointRequired || Boolean(env.SEARCHSUITE_ALIBABA_BASE_URL?.trim())
+  const hasEndpoint = !entry.endpointRequired || Boolean(env.SEEKAGENT_ALIBABA_BASE_URL?.trim())
   return {
     ...setupGuidance(provider),
     engines: [...entry.engines],
@@ -53,7 +53,7 @@ export async function prepareProviderAuth(
   env: Environment,
   launcher?: (url: string) => Promise<void>,
 ): Promise<{ output: string; exitCode: number }> {
-  if (!isProviderId(args.provider)) throw new CliUsageError('Unknown provider. Run searchsuite providers to see supported providers.')
+  if (!isProviderId(args.provider)) throw new CliUsageError('Unknown provider. Run seekagent providers to see supported providers.')
   const provider = describeProvider(args.provider, env)
   let browserLaunch: 'not-requested' | 'requested' | 'failed' = 'not-requested'
   if (args.open) {
@@ -66,7 +66,7 @@ export async function prepareProviderAuth(
   const instructions = [
     'Open the official page, sign in or register, and create an API key.',
     `Set ${provider.credentialEnv[0]} in your environment for subsequent commands, or select this provider and pass --api-key.`,
-    ...(provider.provider === 'alibaba' ? ['Choose your workspace region in Model Studio and set SEARCHSUITE_ALIBABA_BASE_URL to that region’s endpoint origin.'] : []),
+    ...(provider.provider === 'alibaba' ? ['Choose your workspace region in Model Studio and set SEEKAGENT_ALIBABA_BASE_URL to that region’s endpoint origin.'] : []),
     ...(provider.anonymous ? ['Anonymous search is available without a key when explicitly selected.'] : []),
     'Prefer environment variables; command arguments may be visible in shell history and process lists.',
     'No login, credential storage, or credential verification is performed by this command.',

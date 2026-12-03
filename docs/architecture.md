@@ -1,6 +1,6 @@
 # Architecture
 
-SearchSuite is a framework-independent compatibility layer between an
+SeekAgent is a framework-independent compatibility layer between an
 application and several search providers. Its core owns a portable search
 contract; each adapter owns only the translation for one provider. It also
 exports a framework-independent `WebFetchProvider` seam and a provider-first
@@ -16,7 +16,7 @@ for reduced-motion preferences.
 
 ```text
 Application
-    │ SearchSuite.search(request) / SearchSuite.fetch(request)
+    │ SeekAgent.search(request) / SeekAgent.fetch(request)
     ▼
 Client: Provider resolution and caller/timeout signal composition
     ▼
@@ -33,7 +33,7 @@ Normalized SearchResponse
 
 ## Request flow
 
-1. `SearchSuite.search()` validates the selected Provider and resolves its
+1. `SeekAgent.search()` validates the selected Provider and resolves its
    semantic mode options to an internal engine.
 2. The client combines the caller's `AbortSignal` with the request's positive
    finite `timeoutMs` override, or the configured client deadline if omitted.
@@ -52,13 +52,13 @@ Normalized SearchResponse
 10. The client attaches the normalized query, Provider, and resolved internal
     engine and records end-to-end monotonic latency.
 
-There is at most one upstream provider request per core `SearchSuite.search()`
-or `SearchSuite.fetch()` call. Provider mode resolution, cancellation, provider configuration,
+There is at most one upstream provider request per core `SeekAgent.search()`
+or `SeekAgent.fetch()` call. Provider mode resolution, cancellation, provider configuration,
 common normalization, or option validation can fail before the network request,
 producing zero upstream requests.
 There are no hidden retries, fallback requests, or composition calls.
 
-`SearchSuite.fetch()` follows the same lifecycle with a separate lazy fetch
+`SeekAgent.fetch()` follows the same lifecycle with a separate lazy fetch
 registry. Before provider initialization, `packages/sdk/src/internal/fetch-normalize.ts` owns
 URL parsing, HTTP(S) validation, and provider-specific URL restrictions:
 DeepSeek, Zhipu, and TinyFish reject credentials, and DeepSeek limits the serialized URL to
@@ -127,7 +127,7 @@ absolute HTTP(S) page URL and returns either HTML or text content, an HTTP
 status, and an explicit truncation flag. Its `id`, `available()`, and
 `fetch(request, signal?)` shape is compatible with dsh-web's provider contract.
 Provider selection, fallback, and direct HTTP fetching remain owned by an
-integration layer. SearchSuite owns the explicit Tavily, Exa, DeepSeek, Zhipu, and
+integration layer. SeekAgent owns the explicit Tavily, Exa, DeepSeek, Zhipu, and
 TinyFish content adapters. Content fetching still requires explicit Provider selection.
 
 ### Optional search routing
@@ -222,7 +222,7 @@ Dependencies flow inward:
 ```text
 application / optional integration
               ↓
-       SearchSuite public API
+       SeekAgent public API
               ↓
  client + registry + portable contracts
               ↓
@@ -231,8 +231,8 @@ application / optional integration
         native fetch / provider API
 ```
 
-SearchSuite core must not depend on DeepSeek Harness or another agent framework.
-An integration may consume SearchSuite, but the dependency never points back
+SeekAgent core must not depend on DeepSeek Harness or another agent framework.
+An integration may consume SeekAgent, but the dependency never points back
 from the SDK.
 
 ## v0.1 boundaries

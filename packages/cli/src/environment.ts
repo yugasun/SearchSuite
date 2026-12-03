@@ -4,7 +4,7 @@ import { parseEnv } from 'node:util'
 import { CliUsageError } from './errors.js'
 import { credentialEnvNames, providerIds, readApiKey, type Environment } from './providers.js'
 
-const cliEnvNames = ['SEARCHSUITE_ENGINE', 'SEARCHSUITE_FETCH_PROVIDER', 'SEARCHSUITE_ALIBABA_BASE_URL'] as const
+const cliEnvNames = ['SEEKAGENT_ENGINE', 'SEEKAGENT_FETCH_PROVIDER', 'SEEKAGENT_ALIBABA_BASE_URL'] as const
 
 /** Load only CLI settings from cwd/.env, without modifying process.env. */
 export function loadCliEnvironment(cwd: string, env: Environment): Environment {

@@ -1,5 +1,5 @@
-import { SearchSuite } from './client.js'
-import { ConfigurationError, SearchAbortedError, SearchRoutingError, SearchSuiteError, SearchTimeoutError, type SearchErrorCode } from './errors.js'
+import { SeekAgent } from './client.js'
+import { ConfigurationError, SearchAbortedError, SearchRoutingError, SeekAgentError, SearchTimeoutError, type SearchErrorCode } from './errors.js'
 import { clientTimeout, routedSearch } from './internal/router-execution.js'
 import { parseEngine, resolveProviderEngine } from './internal/engine.js'
 import type { ProviderId, ProviderOptionsFor, SearchEngine, SearchOptionsFor, SearchRequest, SearchResponse } from './types.js'
@@ -52,7 +52,7 @@ export interface RoutedSearchResponse extends SearchResponse {
 }
 
 export interface SearchRouterOptions {
-  readonly client: SearchSuite
+  readonly client: SeekAgent
   /** One to eight routes, in priority order. Multiple routes enable failover. */
   readonly routes: readonly SearchRoute[]
   readonly execution?: SearchExecutionOptions
@@ -100,12 +100,12 @@ function resolveRoute(value: unknown, index: number): ResolvedRoute {
 
 /** Sequential primary/backup search. No background state or health probes. */
 export class SearchRouter {
-  private readonly client: SearchSuite
+  private readonly client: SeekAgent
   private readonly routes: readonly ResolvedRoute[]
   private readonly execution: SearchExecutionOptions
 
   constructor(options: SearchRouterOptions) {
-    if (!options || !(options.client instanceof SearchSuite)) throw new ConfigurationError('SearchRouter requires a SearchSuite client')
+    if (!options || !(options.client instanceof SeekAgent)) throw new ConfigurationError('SearchRouter requires a SeekAgent client')
     if (!Array.isArray(options.routes) || options.routes.length < 1 || options.routes.length > 8) throw new ConfigurationError('SearchRouter requires between one and eight routes')
     this.client = options.client
     this.routes = Array.from(options.routes, resolveRoute)
@@ -134,7 +134,7 @@ export class SearchRouter {
     let requestCount = 0
     const trace = (route: ResolvedRoute): SearchRouteDecision => ({ routeId: route.id, provider: route.provider, engine: route.engine, attempts: [...attempts], requestCount })
     const tracedError = (error: unknown, route: ResolvedRoute): unknown => {
-      if (error instanceof SearchSuiteError) Object.defineProperty(error, 'routing', { value: trace(route), enumerable: true, configurable: true })
+      if (error instanceof SeekAgentError) Object.defineProperty(error, 'routing', { value: trace(route), enumerable: true, configurable: true })
       return error
     }
     const eligible = this.routes.slice(0, this.execution.maxAttempts ?? this.routes.length)
@@ -167,10 +167,10 @@ export class SearchRouter {
           : ended >= attemptDeadline && !(caught instanceof SearchAbortedError) && !(caught instanceof SearchTimeoutError)
             ? new SearchTimeoutError('Routed search attempt deadline exceeded', { provider: route.provider, engine: route.engine, cause: caught })
             : caught
-        attempts.push({ routeId: route.id, provider: route.provider, engine: route.engine, outcome: 'error', latencyMs: Math.max(0, Math.round(ended - started)), requestCount: attemptRequests, ...(error instanceof SearchSuiteError ? { errorCode: error.code } : {}) })
+        attempts.push({ routeId: route.id, provider: route.provider, engine: route.engine, outcome: 'error', latencyMs: Math.max(0, Math.round(ended - started)), requestCount: attemptRequests, ...(error instanceof SeekAgentError ? { errorCode: error.code } : {}) })
         if (error instanceof SearchAbortedError) throw tracedError(error, route)
         if (ended >= deadline) throw tracedError(error instanceof SearchTimeoutError ? error : new SearchTimeoutError('Routed search deadline exceeded', { provider: route.provider, engine: route.engine, cause: error }), route)
-        const failover = error instanceof SearchSuiteError && (
+        const failover = error instanceof SeekAgentError && (
           error.code === 'RATE_LIMIT_ERROR' || error.code === 'SEARCH_TIMEOUT'
           || (error.code === 'PROVIDER_UNAVAILABLE' && error.retryable)
           || (error.code === 'QUOTA_EXCEEDED' && this.execution.failoverOnQuota !== false)

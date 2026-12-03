@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 
 // Offline verification of the packed SDK: metadata, zero dependencies, exports and NodeNext declarations.
 const root = resolve(import.meta.dirname, '../..')
-const workspace = mkdtempSync(join(tmpdir(), 'searchsuite-sdk-pack-'))
+const workspace = mkdtempSync(join(tmpdir(), 'seekagent-sdk-pack-'))
 const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const consumer = join(workspace, 'consumer')
 const env = {
@@ -24,9 +24,11 @@ try {
   assert.equal(tarballs.length, 1)
   writeFileSync(join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }))
   run('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(workspace, tarballs[0])])
-  const installed = join(consumer, 'node_modules/searchsuite')
+  const installed = join(consumer, 'node_modules/@seekagent/sdk')
   const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'))
+  assert.equal(pkg.name, '@seekagent/sdk')
   assert.equal(pkg.version, metadata.version)
+  assert.ok(!readdirSync(join(consumer, 'node_modules')).includes('searchsuite'))
   assert.equal(pkg.type, 'module')
   assert.equal(pkg.engines.node, '>=24')
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}), [])
@@ -41,15 +43,16 @@ try {
   assert.ok(!files.some(file => /cli/i.test(file)))
 
   assert.equal(run(process.execPath, ['--input-type=module', '-e', `
-import { SearchSuite, SearchRouter } from 'searchsuite'
-import { providerCatalog, parseSearchEngine } from 'searchsuite/catalog'
-new SearchSuite()
-if (typeof SearchRouter !== 'function') throw new Error('Missing export')
+import * as sdk from '@seekagent/sdk'
+import { providerCatalog, parseSearchEngine } from '@seekagent/sdk/catalog'
+new sdk.SeekAgent()
+if (typeof sdk.SearchRouter !== 'function' || typeof sdk.SeekAgentError !== 'function') throw new Error('Missing export')
+if ('SearchSuite' in sdk || 'SearchSuiteError' in sdk) throw new Error('Legacy export')
 if (providerCatalog.length !== 11 || parseSearchEngine('exa:neural') !== 'exa:neural') throw new Error('Invalid catalog')
 `]), '')
-  writeFileSync(join(consumer, 'consumer.ts'), `import { SearchSuite, SearchRouter, type SearchResponse, type SearchEngine } from 'searchsuite'
-import { providerCatalog, readProviderApiKey, type ProviderCatalogEntry } from 'searchsuite/catalog'
-const client = new SearchSuite()
+  writeFileSync(join(consumer, 'consumer.ts'), `import { SeekAgent, SearchRouter, type SearchResponse, type SearchEngine } from '@seekagent/sdk'
+import { providerCatalog, readProviderApiKey, type ProviderCatalogEntry } from '@seekagent/sdk/catalog'
+const client = new SeekAgent()
 const router = new SearchRouter({ client, routes: [{ engine: 'tavily:advanced', providerOptions: { chunksPerSource: 2 } }] })
 const response: Promise<SearchResponse> = router.search({ query: 'node' })
 const entry: ProviderCatalogEntry | undefined = providerCatalog[0]
@@ -58,7 +61,7 @@ const key: string | undefined = readProviderApiKey('tavily', {})
 void [response, engine, key]
 `)
   run(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '--strict', '--noEmit', '--target', 'ES2022', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--types', 'node', '--typeRoots', join(root, 'node_modules/@types'), 'consumer.ts'])
-  console.log(`Packed searchsuite@${pkg.version}: zero dependencies, no bin, exports and declarations passed.`)
+  console.log(`Packed @seekagent/sdk@${pkg.version}: zero dependencies, no bin, exports and declarations passed.`)
 } finally {
   rmSync(workspace, { recursive: true, force: true })
 }

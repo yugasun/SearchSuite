@@ -1,20 +1,20 @@
-# SearchSuite examples
+# SeekAgent examples
 
 这些示例使用 Node.js 24 直接运行 TypeScript 文件，无需额外安装 `tsx`。
 
 ## 准备环境
 
-examples 通过 `workspace:*` 使用 `packages/sdk` 的 SearchSuite，不需要从 npm 安装已发布版本。
+examples 通过 `workspace:*` 使用 `packages/sdk` 的 SeekAgent，不需要从 npm 安装已发布版本。
 在仓库根目录安装 workspace 依赖并构建 SDK：
 
 ```sh
 cd ..
 pnpm install
-pnpm --filter searchsuite build
+pnpm --filter @seekagent/sdk build
 cd examples
 ```
 
-运行时只有本地的 `searchsuite` 是必需依赖；TypeScript 和 `@types/node` 仅用于
+运行时只有本地的 `@seekagent/sdk` 是必需依赖；TypeScript 和 `@types/node` 仅用于
 类型检查，不需要 `tsdown`。
 
 示例需要对应 Provider 的 API Key。可以直接设置环境变量，或在

@@ -17,7 +17,7 @@ importers:
 
   examples:
     dependencies:
-      searchsuite:
+      '@seekagent/sdk':
         specifier: workspace:*
         version: link:../packages/sdk
     devDependencies:
@@ -30,12 +30,12 @@ importers:
 
   packages/cli:
     dependencies:
+      '@seekagent/sdk':
+        specifier: workspace:^
+        version: link:../sdk
       commander:
         specifier: ^15.1.0
         version: 15.1.0
-      searchsuite:
-        specifier: workspace:^
-        version: link:../sdk
     devDependencies:
       '@types/node':
         specifier: ^24.0.0

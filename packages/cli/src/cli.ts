@@ -2,7 +2,7 @@
 import { runCli } from './run.js'
 import { openBrowser } from './browser.js'
 
-declare const __SEARCHSUITE_CLI_VERSION__: string
+declare const __SEEKAGENT_CLI_VERSION__: string
 
 const controller = new AbortController()
 let signalExitCode: number | undefined
@@ -14,7 +14,7 @@ try {
   const code = await runCli(process.argv.slice(2), {
     env: process.env,
     cwd: process.cwd(),
-    version: __SEARCHSUITE_CLI_VERSION__,
+    version: __SEEKAGENT_CLI_VERSION__,
     stdout: value => { process.stdout.write(value) },
     stderr: value => { process.stderr.write(value) },
     signal: controller.signal,

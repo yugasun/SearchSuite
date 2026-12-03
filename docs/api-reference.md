@@ -1,15 +1,15 @@
 # API reference
 
-SearchSuite exposes one asynchronous search operation and a small set of typed
+SeekAgent exposes one asynchronous search operation and a small set of typed
 contracts. This guide summarizes the stable public surface; use the linked
 source declarations as the authority for exact TypeScript shapes.
 
-## `SearchSuite`
+## `SeekAgent`
 
 ```ts
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite({
+const client = new SeekAgent({
   providers: {
     tavily: { apiKey: process.env.TAVILY_API_KEY },
   },
@@ -19,7 +19,7 @@ const client = new SearchSuite({
 })
 ```
 
-The constructor accepts [`SearchSuiteOptions`](../packages/sdk/src/types.ts):
+The constructor accepts [`SeekAgentOptions`](../packages/sdk/src/types.ts):
 
 | Option | Default | Purpose |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ request still uses `provider: 'tavily'`.
   (`provider`) and `SearchRequest` (`engine`); invalid values throw
   `ConfigurationError`. Omitting it uses the client timeout.
 
-Before an adapter runs, SearchSuite trims the query and rejects a blank value.
+Before an adapter runs, SeekAgent trims the query and rejects a blank value.
 `maxResults` must be a positive safe integer. Domains are trimmed, reduced to
 lowercase hostnames, stripped of a final dot, de-duplicated, and rejected when
 the same normalized hostname is both included and excluded. Provider adapters
@@ -114,7 +114,7 @@ The response contains `provider`, the requested URL, `statusCode`, text or HTML
 `body`, `truncated`, and `latencyMs`.
 
 Fetch uses the same configured timeout, caller cancellation, injected fetch,
-safe `raw` handling, and shared Provider error mapping as search. SearchSuite
+safe `raw` handling, and shared Provider error mapping as search. SeekAgent
 does not select a Provider, retry, or fail over automatically. `SearchRouter` is
 an explicit, opt-in selection layer for search only.
 
@@ -133,7 +133,7 @@ const response = await router.search({ query: 'academic papers' })
 
 | Export | Purpose |
 | --- | --- |
-| `SearchRouterOptions` | Existing `SearchSuite` client, ordered `SearchRoute[]` (1–8 routes), and optional `execution: SearchExecutionOptions`. |
+| `SearchRouterOptions` | Existing `SeekAgent` client, ordered `SearchRoute[]` (1–8 routes), and optional `execution: SearchExecutionOptions`. |
 | `SearchRoute` | One typed `provider` or `engine` with corresponding optional `providerOptions`; optional unique `id`, generated as `route-1`, etc. if omitted. |
 | `RoutedSearchRequest` | Common search fields including `signal` and `timeoutMs`; no engine/provider/providerOptions. |
 | `SearchRouteDecision` | `routeId`, `provider`, `engine`, `attempts`, and `requestCount`. |
@@ -169,7 +169,7 @@ terminating route. Errors before route selection may lack metadata. See the
 
 ## `WebFetchProvider`
 
-SearchSuite exports a framework-independent contract for providers that retrieve
+SeekAgent exports a framework-independent contract for providers that retrieve
 content from one page URL:
 
 ```ts
@@ -177,7 +177,7 @@ import type {
   WebFetchProvider,
   WebFetchRequest,
   WebFetchResult,
-} from 'searchsuite'
+} from '@seekagent/sdk'
 
 const provider: WebFetchProvider = {
   id: 'tavily',
@@ -193,7 +193,7 @@ const provider: WebFetchProvider = {
 `{ kind: 'text', content }`; `truncated` makes any content limit explicit.
 The shape is intentionally compatible with dsh-web's `WebFetchProvider`, so
 `dsh-web-search` can reuse the contract without adding a DeepSeek Harness
-dependency to SearchSuite's core.
+dependency to SeekAgent's core.
 
 ## Responses and results
 
@@ -204,7 +204,7 @@ Every provider returns [`SearchResponse`](../packages/sdk/src/types.ts):
 | `provider` | The selected Provider. |
 | `query` | The common normalized query passed to the adapter. An adapter may further truncate its upstream query. |
 | `engine` | The resolved internal Provider mode, retained for diagnostics and compatibility. |
-| `answer?` | A provider-supplied top-level answer; SearchSuite does not synthesize one from snippets. |
+| `answer?` | A provider-supplied top-level answer; SeekAgent does not synthesize one from snippets. |
 | `results` | Normalized `SearchResult[]`. |
 | `usage?` | Portable request or credit counts when the provider reports them, plus optional safe `raw`. |
 | `latencyMs` | Rounded end-to-end client latency measured with a monotonic clock. |
@@ -255,7 +255,7 @@ Routed SDK errors carry `routing` attempt metadata when a route was selected;
 
 | Export | Stable code | Notes |
 | --- | --- | --- |
-| `SearchSuiteError` | `SEARCH_SUITE_ERROR` is the reserved generic code | Base SDK error; built-in subclasses assign the specific codes below. |
+| `SeekAgentError` | `SEEK_AGENT_ERROR` is the reserved generic code | Base SDK error; built-in subclasses assign the specific codes below. |
 | `ConfigurationError` | `CONFIGURATION_ERROR` | Invalid SDK/provider configuration or missing credentials. |
 | `InvalidEngineError` | `INVALID_ENGINE` | Invalid engine syntax, provider, or engine name. |
 | `UnsupportedCapabilityError` | `UNSUPPORTED_CAPABILITY` | Unsupported common parameter in strict mode (always used by routed search). |
@@ -304,7 +304,7 @@ controller.abort()
 await pending // rejects with SearchAbortedError
 ```
 
-SearchSuite combines the caller signal with its own deadline. The first source
+SeekAgent combines the caller signal with its own deadline. The first source
 to abort determines the error class: caller cancellation remains distinct from
 `SearchTimeoutError`. The combined signal is passed to the injected or global
 fetch implementation.

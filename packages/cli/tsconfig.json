@@ -2,10 +2,10 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "searchsuite": [
+      "@seekagent/sdk": [
         "../sdk/src/index.ts"
       ],
-      "searchsuite/catalog": [
+      "@seekagent/sdk/catalog": [
         "../sdk/src/catalog.ts"
       ]
     }

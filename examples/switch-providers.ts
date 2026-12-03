@@ -1,6 +1,6 @@
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite({
+const client = new SeekAgent({
   providers: {
     ...(process.env.TAVILY_API_KEY === undefined ? {} : { tavily: { apiKey: process.env.TAVILY_API_KEY } }),
     ...(process.env.EXA_API_KEY === undefined ? {} : { exa: { apiKey: process.env.EXA_API_KEY } }),

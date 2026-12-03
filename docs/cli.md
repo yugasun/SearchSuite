@@ -1,7 +1,7 @@
 # Command-line interface (CLI)
 
-The SearchSuite CLI is published separately as `@searchsuite/cli`, so the
-`searchsuite` SDK keeps zero runtime dependencies. It requires Node.js 24 or
+The SeekAgent CLI is packaged separately as `@seekagent/cli`, so the
+`@seekagent/sdk` SDK keeps zero runtime dependencies. It requires Node.js 24 or
 newer, uses the SDK's provider adapters and normalized results, and is built on
 [Commander](https://github.com/tj/commander.js). No TypeScript program is needed
 to search or retrieve page content.
@@ -11,30 +11,30 @@ to search or retrieve page content.
 Find a provider and obtain its API key from the official site:
 
 ```sh
-npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --open --format text
+npx @seekagent/cli providers --format text
+npx @seekagent/cli auth tavily --open --format text
 ```
 
 Set the credentials for the providers you intend to use. The CLI selects the
 first eligible configured search provider in the catalog order by default:
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --max-results 5
+npx @seekagent/cli search Node.js documentation --max-results 5
 ```
 
 Or select a provider, an engine, or an ordered primary and backup list:
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --provider tavily
-npx @searchsuite/cli search Node.js documentation --engine tavily:advanced
-npx @searchsuite/cli search Node.js documentation --provider tavily --backup tinyfish --backup exa:neural --timeout-ms 15000
-npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tinyfish --format text
+npx @seekagent/cli search Node.js documentation --provider tavily
+npx @seekagent/cli search Node.js documentation --engine tavily:advanced
+npx @seekagent/cli search Node.js documentation --provider tavily --backup tinyfish --backup exa:neural --timeout-ms 15000
+npx @seekagent/cli fetch https://nodejs.org/en/learn --provider tinyfish --format text
 ```
 
-You can also install the package globally with `npm install -g @searchsuite/cli`
-and run `searchsuite` directly. Use `npx @searchsuite/cli --help`,
-`npx @searchsuite/cli search --help`, `npx @searchsuite/cli fetch --help`, or
-`npx @searchsuite/cli --version` to inspect usage and the installed version.
+You can also install the package globally with `npm install -g @seekagent/cli`
+and run `seekagent` directly. Use `npx @seekagent/cli --help`,
+`npx @seekagent/cli search --help`, `npx @seekagent/cli fetch --help`, or
+`npx @seekagent/cli --version` to inspect usage and the installed version.
 Help (`-h`) and global version (`-v`) do not require credentials or make network
 requests.
 
@@ -42,7 +42,7 @@ requests.
 
 ### `providers`
 
-`searchsuite providers [--format json|text]` lists all eleven providers, full
+`seekagent providers [--format json|text]` lists all eleven providers, full
 engine IDs, search/fetch support, API key environment variable names, and official
 setup URLs. Each entry includes a `credentialStatus`: `configured`, `missing`,
 `anonymous` (AnySearch without a key), or `missing-endpoint` (Alibaba with a key
@@ -53,8 +53,8 @@ No API requests are made and no credential values are printed.
 ### `auth <provider>`
 
 ```sh
-npx @searchsuite/cli auth tavily
-npx @searchsuite/cli auth exa --open --format text
+npx @seekagent/cli auth tavily
+npx @seekagent/cli auth exa --open --format text
 ```
 
 `auth` returns the provider's setup URL, credential variable names, local status,
@@ -114,8 +114,8 @@ Search and fetch select their primary provider independently:
 
 1. An explicit selector: `--provider` or `--engine` for search, `--provider`
    for fetch.
-2. A non-empty environment default: `SEARCHSUITE_ENGINE` for search (a bare
-   provider name or full `provider:engine`), `SEARCHSUITE_FETCH_PROVIDER` for
+2. A non-empty environment default: `SEEKAGENT_ENGINE` for search (a bare
+   provider name or full `provider:engine`), `SEEKAGENT_FETCH_PROVIDER` for
    fetch (a bare fetch provider name only).
 3. If neither selector is present, select the first eligible provider with a
    non-empty configured API key in the fixed catalog order (the order shown by
@@ -135,8 +135,8 @@ Both commands accept `--api-key` to override the selected provider's environment
 credential for one invocation:
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --provider tavily --api-key '<your-api-key>' --max-results 5
-npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tinyfish --api-key '<your-api-key>'
+npx @seekagent/cli search Node.js documentation --provider tavily --api-key '<your-api-key>' --max-results 5
+npx @seekagent/cli fetch https://nodejs.org/en/learn --provider tinyfish --api-key '<your-api-key>'
 ```
 
 When passing `--api-key`, select the provider with `--provider`, `--engine`
@@ -173,23 +173,23 @@ REST OAuth flow: see [Tavily CLI](https://docs.tavily.com/documentation/tavily-c
 [Exa authentication](https://exa.ai/auth.md), [TinyFish authentication](https://docs.tinyfish.ai/authentication),
 [Qianfan CLI](https://github.com/baidubce/qianfan-cli), and
 [Model Studio CLI](https://help.aliyun.com/zh/model-studio/cli/installation).
-SearchSuite does not reuse those clients' login sessions or OAuth credentials.
+SeekAgent does not reuse those clients' login sessions or OAuth credentials.
 
 AnySearch can use its anonymous quota without a key, but must be explicitly
 selected (by command argument or default selector) when no key is configured.
 It is never inferred as an anonymous fallback.
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --provider anysearch
+npx @seekagent/cli search Node.js documentation --provider anysearch
 ```
 
-Alibaba requires `SEARCHSUITE_ALIBABA_BASE_URL` as well as an API key from `DASHSCOPE_API_KEY` or `--api-key`.
+Alibaba requires `SEEKAGENT_ALIBABA_BASE_URL` as well as an API key from `DASHSCOPE_API_KEY` or `--api-key`.
 Set the URL to the workspace region origin; for example, for a mainland China
 workspace:
 
 ```sh
-export SEARCHSUITE_ALIBABA_BASE_URL=https://dashscope.aliyuncs.com
-npx @searchsuite/cli search Node.js documentation --provider alibaba
+export SEEKAGENT_ALIBABA_BASE_URL=https://dashscope.aliyuncs.com
+npx @seekagent/cli search Node.js documentation --provider alibaba
 ```
 
 The CLI passes this endpoint as explicit Alibaba SDK configuration. It is not
@@ -198,10 +198,10 @@ a new SDK base URL environment-variable convention for other providers.
 To override the catalog priority when several providers have credentials, set explicit defaults:
 
 ```sh
-export SEARCHSUITE_ENGINE=tavily:basic
-export SEARCHSUITE_FETCH_PROVIDER=tinyfish
-npx @searchsuite/cli search Node.js documentation --max-results 5
-npx @searchsuite/cli fetch https://nodejs.org/en/learn
+export SEEKAGENT_ENGINE=tavily:basic
+export SEEKAGENT_FETCH_PROVIDER=tinyfish
+npx @seekagent/cli search Node.js documentation --max-results 5
+npx @seekagent/cli fetch https://nodejs.org/en/learn
 ```
 
 ### Local `.env` configuration
@@ -212,14 +212,14 @@ the installation directory). For example, create a local `.env` file:
 ```dotenv
 TAVILY_API_KEY=<your-tavily-key>
 TINYFISH_API_KEY=<your-tinyfish-key>
-SEARCHSUITE_ENGINE=tavily:basic
-SEARCHSUITE_FETCH_PROVIDER=tinyfish
+SEEKAGENT_ENGINE=tavily:basic
+SEEKAGENT_FETCH_PROVIDER=tinyfish
 ```
 
 ```sh
-npx @searchsuite/cli providers --format text
-npx @searchsuite/cli search Node.js documentation --max-results 5
-npx @searchsuite/cli fetch https://nodejs.org/en/learn
+npx @seekagent/cli providers --format text
+npx @seekagent/cli search Node.js documentation --max-results 5
+npx @seekagent/cli fetch https://nodejs.org/en/learn
 ```
 
 Explicit command options win over environment defaults. Credentials use
@@ -228,7 +228,7 @@ An existing environment variable, including an empty value, takes precedence
 over the same variable in `.env`. Provider selection and Alibaba endpoint
 settings use the same environment-over-file precedence.
 
-Only the credential variables listed above and the three `SEARCHSUITE_*`
+Only the credential variables listed above and the three `SEEKAGENT_*`
 settings are read from the file. Node's native dotenv parser supports quoted
 values, comments, and `export` prefixes. No variable expansion, parent-directory
 search, `.env.local` loading, or mutation of `process.env` is performed. A missing
@@ -307,9 +307,9 @@ case: it prints the complete manual setup guide even if browser launch fails.
 The CLI intentionally exposes common search parameters, explicit ordered
 backups, and single-page fetch. To use typed `providerOptions`, custom provider
 endpoints, router execution settings such as `failoverOnQuota`, or injected
-fetch, import `SearchSuite` and `SearchRouter` from `searchsuite` instead.
+fetch, import `SeekAgent` and `SearchRouter` from `@seekagent/sdk` instead.
 Provider metadata used by the CLI (catalog order, engines, fetch support and
-credential variables) is available from the data-only `searchsuite/catalog`
+credential variables) is available from the data-only `@seekagent/sdk/catalog`
 subpath. See
 [getting started](getting-started.md), the [API reference](api-reference.md),
 and the [provider guide](providers.md).

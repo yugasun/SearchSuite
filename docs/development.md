@@ -1,7 +1,7 @@
 # Development
 
 This guide describes the commands and checks implemented in the current
-repository. SearchSuite targets Node.js 24 or newer, is ESM-only, and uses the
+repository. SeekAgent targets Node.js 24 or newer, is ESM-only, and uses the
 package manager pinned in `package.json`: pnpm 10.32.1.
 
 ## Set up the repository
@@ -19,9 +19,9 @@ available.
 
 ## Workspace layout
 
-The root is a private workspace. `packages/sdk` publishes `searchsuite` and
+The root is a private workspace. `packages/sdk` publishes `@seekagent/sdk` and
 owns the SDK source, tests, build configuration and historical changelog.
-`packages/cli` publishes `@searchsuite/cli` and owns the executable, its tests
+`packages/cli` publishes `@seekagent/cli` and owns the executable, its tests
 and build configuration. `examples` is a private consumer of the workspace SDK.
 Each publishable package has its own development-tool dependencies; the root
 owns shared TypeScript settings, linting and Changesets.
@@ -42,7 +42,7 @@ The scripts below are defined in [`package.json`](../package.json):
 | `pnpm test:pack` | Tests both packed packages in clean consumers (build first). |
 | `pnpm pack:check` | Builds both packages, runs publint on each, then runs `pnpm test:pack`. |
 | `pnpm check` | Runs the complete offline release validation sequence for both packages. |
-| `pnpm --filter @searchsuite/cli check` | Typechecks, tests, builds and publints the CLI package, then installs the packed SDK, CLI and Commander tarballs offline and exercises the `searchsuite` executable. |
+| `pnpm --filter @seekagent/cli check` | Typechecks, tests, builds and publints the CLI package, then installs the packed SDK, CLI and Commander tarballs offline and exercises the `seekagent` executable. |
 | `pnpm changeset` | Creates release metadata for a user-visible package change. |
 
 The default test command must remain offline. Mocked tests inject `fetch`; they
@@ -59,8 +59,8 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
-pnpm --filter searchsuite exec publint
-pnpm --filter @searchsuite/cli exec publint
+pnpm --filter @seekagent/sdk exec publint
+pnpm --filter @seekagent/cli exec publint
 ```
 
 Provider adapters require mocked request mapping, response mapping,
@@ -96,7 +96,7 @@ another adapter. Run every configured live test only when intended:
 node --env-file=../../.env node_modules/vitest/vitest.mjs run test/integration
 ```
 
-SearchSuite reads environment variables but does not load `.env` itself. Never
+SeekAgent reads environment variables but does not load `.env` itself. Never
 commit the file or print credentials in test output.
 
 ## Build output
@@ -107,13 +107,13 @@ The SDK build cleans and creates `packages/sdk/dist/` with:
 - TypeScript declarations ending in `.d.ts`;
 - source maps;
 - dynamically imported provider chunks;
-- the data-only `packages/sdk/dist/catalog.js` entry for the `searchsuite/catalog` subpath.
+- the data-only `packages/sdk/dist/catalog.js` entry for the `@seekagent/sdk/catalog` subpath.
 
-The CLI lives in `packages/cli` as the separate `@searchsuite/cli` package. Its
+The CLI lives in `packages/cli` as the separate `@seekagent/cli` package. Its
 build writes only the executable `packages/cli/dist/cli.js`, with
 `#!/usr/bin/env node`, its own package version injected at build time, and
-`searchsuite` and `commander` kept as external runtime dependencies. CLI code may
-import only `searchsuite` and `searchsuite/catalog`, never SDK source internals;
+`@seekagent/sdk` and `commander` kept as external runtime dependencies. CLI code may
+import only `@seekagent/sdk` and `@seekagent/sdk/catalog`, never SDK source internals;
 its tests resolve those specifiers to the SDK sources so no prior build is
 needed.
 
@@ -122,7 +122,7 @@ source maps remain available in the local build but are excluded from the npm
 tarball.
 
 The published package must retain `"type": "module"`, an import-only export,
-Node.js `>=24`, and zero runtime dependencies. `pnpm --filter searchsuite exec publint` validates SDK metadata against the built artifact. The separate CLI package has its own publint check and its `searchsuite` bin resolves to `./dist/cli.js`.
+Node.js `>=24`, and zero runtime dependencies. `pnpm --filter @seekagent/sdk exec publint` validates SDK metadata against the built artifact. The separate CLI package has its own publint check and its `seekagent` bin resolves to `./dist/cli.js`.
 
 ## Packed artifact checks
 
@@ -133,13 +133,13 @@ build, run `pnpm test:pack`. The offline packed-artifact suites validate:
 - the SDK tarball: zero runtime dependencies, no `bin`, ESM imports of `.` and
   `./catalog`, and packed TypeScript declarations with NodeNext resolution;
 - the CLI tarball installed together with the packed SDK and Commander: the
-  `searchsuite` executable, help and version, and `npm exec`;
+  `seekagent` executable, help and version, and `npm exec`;
 - search, ordered failover, fetch, `--api-key` and `.env` with mocked provider
   responses;
 - exit behavior on SIGINT and SIGTERM.
 
 These checks must not contact providers or consume credits. If inspecting a
-release tarball manually, use `pnpm --filter searchsuite pack` or `pnpm --filter @searchsuite/cli pack` and confirm it contains only the
+release tarball manually, use `pnpm --filter @seekagent/sdk pack` or `pnpm --filter @seekagent/cli pack` and confirm it contains only the
 intended `dist`, README files, license, and package metadata, with no source
 credentials or `.env` file.
 
@@ -153,21 +153,39 @@ It does not run live tests or publish packages.
 
 ## Automated release
 
-SearchSuite uses Changesets and the release workflow in
+SeekAgent uses Changesets and the release workflow in
 [`.github/workflows/release.yml`](../.github/workflows/release.yml):
 
 1. A pull request includes a `.changeset/*.md` file for its user-visible
    package changes.
 2. After the pull request merges into `main`, the workflow creates or updates
    a `Version Packages` pull request.
-3. When that version pull request merges, the workflow runs `pnpm check`, packs
-   the changed packages, and publishes the new versions to npm.
+3. When that version pull request merges, the workflow validates with `pnpm check`
+   and packs the changed packages. The publish job runs only when the repository
+   Actions variable `SEEKAGENT_RELEASE_ENABLED` is set to the exact string `true`
+   (`vars.SEEKAGENT_RELEASE_ENABLED == 'true'`). By default the variable is absent,
+   so validation and packing remain available but publication is disabled.
 
-Each published npm package (`searchsuite` and `@searchsuite/cli`) needs its own
-Trusted Publisher configuration for the repository and `.github/workflows/release.yml`.
-Once configured, the publish job uses GitHub's OIDC token without an npm token
-secret. The new CLI package requires npm scope access and an initial publication
-before its Trusted Publisher can be configured.
+### Initial SeekAgent release
+
+The new npm identities are `@seekagent/sdk` 0.6.0 and `@seekagent/cli` 0.1.0.
+The existing `searchsuite` npm package is separate and must remain untouched.
+After the brand migration merges into `main`, a maintainer with npm scope access
+must bootstrap the two new packages before enabling automated publication:
+
+1. Keep `SEEKAGENT_RELEASE_ENABLED` unset. Obtain the verified SDK and CLI
+   tarballs from the successful `main` release workflow's pack job, confirming
+   the commit, package names, versions, and validation results.
+2. Publish those exact CI-verified tarballs to npm with public access: SDK first,
+   then CLI. Confirm `@seekagent/sdk` 0.6.0 is available before publishing
+   `@seekagent/cli` 0.1.0, whose dependency references the new SDK package.
+3. Configure npm Trusted Publisher separately for each of `@seekagent/sdk` and
+   `@seekagent/cli`, using the actual GitHub repository `yugasun/SearchSuite` and
+   workflow filename `release.yml` (`.github/workflows/release.yml`). Once configured,
+   the publish job uses GitHub's OIDC token without an npm token secret.
+4. Only after both packages are available and both Trusted Publisher configurations
+   are ready, set the repository Actions variable `SEEKAGENT_RELEASE_ENABLED` to
+   `true` to enable future automated releases.
 
 ## Keep documentation aligned
 

@@ -227,7 +227,7 @@ export interface WebFetchResult {
  * Framework-independent seam for a provider that retrieves page content.
  *
  * This shape is deliberately compatible with dsh-web's WebFetchProvider so a
- * dsh-web-search can consume the contract without making SearchSuite depend on
+ * dsh-web-search can consume the contract without making SeekAgent depend on
  * DeepSeek Harness.
  */
 export interface WebFetchProvider {
@@ -338,7 +338,7 @@ export interface SearchWarning {
   message: string
 }
 
-export interface SearchSuiteOptions {
+export interface SeekAgentOptions {
   providers?: ProviderConfigMap
   timeoutMs?: number
   unsupportedParamMode?: UnsupportedParamMode

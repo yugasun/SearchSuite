@@ -5,7 +5,7 @@ import {
   QuotaExceededError,
   RateLimitError,
   SearchAbortedError,
-  SearchSuiteError,
+  SeekAgentError,
   SearchTimeoutError,
 } from '../errors.js'
 import type { ProviderId, SearchEngine } from '../types.js'
@@ -51,7 +51,7 @@ export async function requestJson(options: RequestJsonOptions): Promise<unknown>
   try {
     response = await options.fetch(options.url, init)
   } catch (error) {
-    if (error instanceof SearchSuiteError) throw error
+    if (error instanceof SeekAgentError) throw error
     const source = options.abortSource?.()
     if (source === 'caller') throw new SearchAbortedError('Search was aborted by the caller', providerContext(options))
     if (source === 'timeout') throw new SearchTimeoutError('Search request timed out', providerContext(options))

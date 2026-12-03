@@ -2,11 +2,11 @@ import {
   AuthenticationError,
   InvalidEngineError,
   SearchAbortedError,
-  SearchSuiteError,
+  SeekAgentError,
   SearchTimeoutError,
 } from '../../src/errors.js'
 
-describe('SearchSuite errors', () => {
+describe('SeekAgent errors', () => {
   test('preserves stable provider metadata and code', () => {
     const error = new AuthenticationError('invalid key', {
       provider: 'tavily',
@@ -15,7 +15,7 @@ describe('SearchSuite errors', () => {
       raw: { Authorization: 'Bearer secret' },
     })
 
-    expect(error).toBeInstanceOf(SearchSuiteError)
+    expect(error).toBeInstanceOf(SeekAgentError)
     expect(error.code).toBe('AUTHENTICATION_ERROR')
     expect(error.provider).toBe('tavily')
     expect(error.engine).toBe('tavily:advanced')

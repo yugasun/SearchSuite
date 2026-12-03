@@ -106,7 +106,8 @@ jobs:
 
   publish:
     needs: [select-mode, validate, pack]
-    if: github.ref == 'refs/heads/main' && needs.select-mode.outputs.mode == 'publish'
+    # Enable only after the initial scoped packages and their Trusted Publishers are ready.
+    if: github.ref == 'refs/heads/main' && needs.select-mode.outputs.mode == 'publish' && vars.SEEKAGENT_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

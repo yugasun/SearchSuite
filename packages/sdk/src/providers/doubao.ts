@@ -105,6 +105,7 @@ export function createDoubaoProvider(context: ProviderContext): SearchProvider {
           method: 'POST',
           headers: {
             authorization: `Bearer ${resolved.apiKey}`,
+            // Preserve the historical upstream traffic tag during the brand migration.
             'X-Traffic-Tag': 'searchsuite',
             'content-type': 'application/json',
           },

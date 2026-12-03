@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import { runCli } from '../../src/run.js'
 import { providerSetupUrls } from '../../src/onboarding.js'
-import { providerCatalog } from 'searchsuite/catalog'
+import { providerCatalog } from '@seekagent/sdk/catalog'
 const providerCredentialEnvNames = Object.fromEntries(providerCatalog.map(entry => [entry.id, entry.credentialEnv]))
 
 function harness(env: Record<string, string> = {}) {
@@ -26,7 +26,7 @@ describe('CLI provider onboarding', () => {
     expect(providers.filter((p: { fetch: boolean }) => p.fetch).map((p: { provider: string }) => p.provider).sort()).toEqual(['deepseek', 'exa', 'tavily', 'tinyfish', 'zhipu'])
     expect(providers.find((p: { provider: string }) => p.provider === 'baidu')).toMatchObject({ credentialStatus: 'configured', engines: ['baidu:web', 'baidu:ai'], credentialEnv: ['BAIDU_API_KEY', 'QIANFAN_API_KEY'] })
     expect(providers.find((p: { provider: string }) => p.provider === 'tavily')).toMatchObject({ credentialStatus: 'missing' })
-    expect(providers.find((p: { provider: string }) => p.provider === 'alibaba')).toMatchObject({ credentialStatus: 'missing-endpoint', requiredEnv: ['SEARCHSUITE_ALIBABA_BASE_URL'] })
+    expect(providers.find((p: { provider: string }) => p.provider === 'alibaba')).toMatchObject({ credentialStatus: 'missing-endpoint', requiredEnv: ['SEEKAGENT_ALIBABA_BASE_URL'] })
     expect(providers.find((p: { provider: string }) => p.provider === 'anysearch')).toMatchObject({ credentialStatus: 'anonymous', anonymous: true })
     expect(cli.stdout.mock.calls[0]![0]).not.toContain('fixture-')
     expect(cli.fetch).not.toHaveBeenCalled()
@@ -35,10 +35,10 @@ describe('CLI provider onboarding', () => {
   })
 
   test('shows text guidance and distinguishes configured from authenticated', async () => {
-    const cli = harness({ DASHSCOPE_API_KEY: 'fixture-key', SEARCHSUITE_ALIBABA_BASE_URL: 'https://dashscope.aliyuncs.com' })
+    const cli = harness({ DASHSCOPE_API_KEY: 'fixture-key', SEEKAGENT_ALIBABA_BASE_URL: 'https://dashscope.aliyuncs.com' })
     expect(await cli.run(['providers', '--format', 'text'])).toBe(0)
     expect(cli.stdout.mock.calls[0]![0]).toContain('alibaba [configured]')
-    expect(cli.stdout.mock.calls[0]![0]).toContain('SEARCHSUITE_ALIBABA_BASE_URL')
+    expect(cli.stdout.mock.calls[0]![0]).toContain('SEEKAGENT_ALIBABA_BASE_URL')
     expect(cli.stdout.mock.calls[0]![0]).not.toContain('fixture-key')
   })
 
@@ -85,7 +85,7 @@ describe('CLI provider onboarding', () => {
   test.each(['providers', 'auth'])('shows %s help without opening anything', async command => {
     const cli = harness()
     expect(await cli.run([command, '--help'])).toBe(0)
-    expect(cli.stdout.mock.calls[0]![0]).toContain(`Usage: searchsuite ${command}`)
+    expect(cli.stdout.mock.calls[0]![0]).toContain(`Usage: seekagent ${command}`)
     expect(cli.openBrowser).not.toHaveBeenCalled()
     expect(cli.fetch).not.toHaveBeenCalled()
   })
@@ -95,7 +95,7 @@ describe('CLI provider onboarding', () => {
     try {
       const cli = harness()
       expect(await cli.run(['search', 'query', '--provider', 'tavily'])).toBe(2)
-      expect(cli.error()).toMatchObject({ code: 'CONFIGURATION_ERROR', guidance: { setupUrl: providerSetupUrls.tavily, credentialEnv: ['TAVILY_API_KEY'], authCommand: 'searchsuite auth tavily --open' } })
+      expect(cli.error()).toMatchObject({ code: 'CONFIGURATION_ERROR', guidance: { setupUrl: providerSetupUrls.tavily, credentialEnv: ['TAVILY_API_KEY'], authCommand: 'seekagent auth tavily --open' } })
       expect(cli.openBrowser).not.toHaveBeenCalled()
       expect(cli.fetch).not.toHaveBeenCalled()
     } finally { vi.unstubAllEnvs() }

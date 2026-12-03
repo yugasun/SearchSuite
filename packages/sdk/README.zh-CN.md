@@ -1,25 +1,27 @@
-# searchsuite
+# @seekagent/sdk
 
 [English](README.md) · [项目主页](https://github.com/yugasun/SearchSuite) · [交互式代码示例](https://searchsuite.vercel.app/#demo) · [开发文档](https://github.com/yugasun/SearchSuite/blob/main/docs/README.md)
 
-[![npm](https://img.shields.io/npm/v/searchsuite)](https://www.npmjs.com/package/searchsuite)
+[![npm](https://img.shields.io/npm/v/@seekagent/sdk)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 独立于框架、类型安全的 TypeScript SDK，统一接入 **11 家搜索服务**和 **5 家网页内容服务**，支持显式有序主备切换。零运行时依赖，仅支持 ESM，需要 Node.js 24+。
 
+> **迁移说明：** `@seekagent/sdk` 0.6.0 替代旧 SDK 导入 `searchsuite`，目录子路径 `searchsuite/catalog` 改为 `@seekagent/sdk/catalog`。将 `SearchSuite`、`SearchSuiteOptions`、`SearchSuiteError` 分别改为 `SeekAgent`、`SeekAgentOptions`、`SeekAgentError`，通用错误码改为 `SEEK_AGENT_ERROR`。各 Provider 的 API Key 环境变量不变。原 `searchsuite` npm 包不做修改，新包不提供旧名称别名。
+
 ## 安装与搜索
 
 ```sh
-npm install searchsuite
+npm install @seekagent/sdk
 ```
 
 在服务端环境中配置 `TAVILY_API_KEY`：
 
 ```ts
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const response = await client.search({
   engine: 'tavily:advanced',
   query: 'Node.js documentation',
@@ -47,10 +49,10 @@ console.log(page.body.content)
 ## 有序主备搜索
 
 ```ts
-import { SearchRouter, SearchSuite } from 'searchsuite'
+import { SearchRouter, SeekAgent } from '@seekagent/sdk'
 
 const router = new SearchRouter({
-  client: new SearchSuite(),
+  client: new SeekAgent(),
   routes: [
     { provider: 'tavily' },
     { provider: 'tinyfish' },
@@ -88,14 +90,14 @@ console.log(response.results, response.routing)
 静态 Provider 元数据无需初始化服务或发起请求即可读取：
 
 ```ts
-import { providerCatalog } from 'searchsuite/catalog'
+import { providerCatalog } from '@seekagent/sdk/catalog'
 
 console.log(providerCatalog.map(({ id, engines, fetch }) => ({ id, engines, fetch })))
 ```
 
 ## 更多文档
 
-![SearchSuite 架构图](docs/architecture.svg)
+![SeekAgent 架构图](docs/architecture.svg)
 
 - [入门指南](https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md)
 - [API 参考](https://github.com/yugasun/SearchSuite/blob/main/docs/api-reference.md)

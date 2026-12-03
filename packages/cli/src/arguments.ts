@@ -1,5 +1,5 @@
 import { Command as CommanderCommand, CommanderError, Option } from 'commander'
-import type { SearchRequest } from 'searchsuite'
+import type { SearchRequest } from '@seekagent/sdk'
 import { CliUsageError, type OutputFormat } from './errors.js'
 import { catalogEntry, credentialEnvNames, providerIds } from './providers.js'
 
@@ -80,27 +80,27 @@ function searchHelp(): string {
 Engines (provider: mode):
 ${engines}
 
-Selection: explicit option, then SEARCHSUITE_ENGINE, then the first eligible
+Selection: explicit option, then SEEKAGENT_ENGINE, then the first eligible
 provider with credentials in the catalog order shown above. Keys use each
 provider's API key environment variable; AnySearch permits anonymous explicit
-selection. Alibaba additionally requires SEARCHSUITE_ALIBABA_BASE_URL. Backups
+selection. Alibaba additionally requires SEEKAGENT_ALIBABA_BASE_URL. Backups
 are never inferred from credentials. --api-key requires an explicit provider,
-engine or SEARCHSUITE_ENGINE; other providers retain their own environment
+engine or SEEKAGENT_ENGINE; other providers retain their own environment
 credentials. Prefer environment keys because command arguments may be visible in
 shell history and process lists.
 
-Example: searchsuite search Node.js documentation --max-results 5
+Example: seekagent search Node.js documentation --max-results 5
 `
 }
 
 const fetchHelp = `
-Selection: --provider, then SEARCHSUITE_FETCH_PROVIDER, then the first eligible
+Selection: --provider, then SEEKAGENT_FETCH_PROVIDER, then the first eligible
 fetch provider with credentials in catalog order. Content retrieval does not
 support backup routing. --api-key requires --provider or
-SEARCHSUITE_FETCH_PROVIDER. Prefer environment keys because command arguments
+SEEKAGENT_FETCH_PROVIDER. Prefer environment keys because command arguments
 may be visible in shell history and process lists.
 
-Example: searchsuite fetch https://nodejs.org/en/learn --provider tinyfish
+Example: seekagent fetch https://nodejs.org/en/learn --provider tinyfish
 `
 
 function globalHelp(): string {
@@ -111,7 +111,7 @@ ${keys}
 
 The CLI reads recognized settings from .env in the current working directory.
 Explicit options and existing environment variables take precedence.
-Run searchsuite <command> --help for command options.
+Run seekagent <command> --help for command options.
 `
 }
 
@@ -144,8 +144,8 @@ function fetchUrl(value: string): string {
  * command execution, rendering and a future lazily loaded Ink TUI stay outside parsing.
  */
 function createProgram(version: string, write: (value: string) => void, record: (args: CliArguments) => void): CommanderCommand {
-  const program = new CommanderCommand('searchsuite')
-    .description('SearchSuite — unified web search and content retrieval')
+  const program = new CommanderCommand('seekagent')
+    .description('SeekAgent — unified web search and content retrieval')
     .version(version, '-v, --version', 'show package version')
     .helpOption('-h, --help', 'show help')
     .addHelpText('after', globalHelp())

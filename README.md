@@ -1,24 +1,31 @@
-# SearchSuite
+# SeekAgent
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/brand/logo-dark.svg">
+  <img src="site/brand/logo.svg" width="240" alt="SeekAgent">
+</picture>
 
 [中文文档](README.zh-CN.md) · [Website](https://searchsuite.vercel.app) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [Documentation](docs/README.md)
 
 [![CI](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/searchsuite?label=SDK)](https://www.npmjs.com/package/searchsuite)
+[![npm](https://img.shields.io/npm/v/@seekagent/sdk?label=SDK)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
 ![ESM only](https://img.shields.io/badge/modules-ESM--only-blue)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Unified web search and page content for AI agents and TypeScript applications.**
+**Reliable search for AI agents.**
 
 Connect **11 search providers** and **5 page-content providers** through one consistent interface. Use your preferred search engine, switch providers without rewriting your application, or configure an ordered backup when reliability matters.
 
-## Choose how to use SearchSuite
+> **Migrating from SearchSuite?** SeekAgent starts with `@seekagent/sdk` 0.6.0 and `@seekagent/cli` 0.1.0. Replace the old `searchsuite` SDK import (including `searchsuite/catalog`) with `@seekagent/sdk` (or `@seekagent/sdk/catalog`), and rename `SearchSuite`, `SearchSuiteOptions` and `SearchSuiteError` to `SeekAgent`, `SeekAgentOptions` and `SeekAgentError`. The generic error code is now `SEEK_AGENT_ERROR`. Replace `@searchsuite/cli` with `@seekagent/cli`, the `searchsuite` command with `seekagent`, and the CLI configuration prefix `SEARCHSUITE_` with `SEEKAGENT_`. Provider API key variables are unchanged. The existing `searchsuite` npm package remains separate and untouched; the new packages provide no legacy aliases.
+
+## Choose how to use SeekAgent
 
 | Use case | Entry point |
 | --- | --- |
-| Search and retrieve pages from TypeScript or Node.js | [`searchsuite`](packages/sdk/README.md) — zero-runtime-dependency SDK, available on npm |
-| Search, retrieve pages or configure ordered backups from a terminal | [`@searchsuite/cli`](packages/cli/README.md) — standalone CLI |
-| Give a shell-capable AI agent a reusable search workflow | [SearchSuite Skill](skills/searchsuite/SKILL.md) — uses the CLI |
+| Search and retrieve pages from TypeScript or Node.js | [`@seekagent/sdk`](packages/sdk/README.md) — zero-runtime-dependency SDK |
+| Search, retrieve pages or configure ordered backups from a terminal | [`@seekagent/cli`](packages/cli/README.md) — standalone CLI |
+| Give a shell-capable AI agent a reusable search workflow | [SeekAgent Skill](skills/seekagent/SKILL.md) — uses the CLI |
 
 Requires Node.js 24+. The SDK is ESM-only. Try the [interactive snippet builder](https://searchsuite.vercel.app/#demo) to configure search, fetch or ordered backup examples in your browser and copy a CLI or TypeScript snippet. The demo generates examples locally without making provider requests or requiring API keys.
 
@@ -29,8 +36,8 @@ Requires Node.js 24+. The SDK is ESM-only. Try the [interactive snippet builder]
 Discover supported providers and get official API key setup instructions without installing the CLI globally:
 
 ```sh
-npx @searchsuite/cli providers --format text
-npx @searchsuite/cli auth tavily --format text
+npx @seekagent/cli providers --format text
+npx @seekagent/cli auth tavily --format text
 ```
 
 `providers` and `auth` show local configuration and official setup URLs without calling provider APIs or verifying keys. Add `--open` to `auth` to request a browser launch.
@@ -44,28 +51,28 @@ TAVILY_API_KEY=<your-api-key>
 Search and retrieve content:
 
 ```sh
-npx @searchsuite/cli search Node.js documentation --provider tavily --max-results 5
-npx @searchsuite/cli fetch https://nodejs.org/en/learn --provider tavily --format text
+npx @seekagent/cli search Node.js documentation --provider tavily --max-results 5
+npx @seekagent/cli fetch https://nodejs.org/en/learn --provider tavily --format text
 ```
 
-Without an explicit selector, the CLI uses the command's environment default (`SEARCHSUITE_ENGINE` or `SEARCHSUITE_FETCH_PROVIDER`), then the first eligible configured provider in catalog order. There are no implicit backups. Prefer environment credentials over command-line keys to avoid exposing secrets in shell history.
+Without an explicit selector, the CLI uses the command's environment default (`SEEKAGENT_ENGINE` or `SEEKAGENT_FETCH_PROVIDER`), then the first eligible configured provider in catalog order. There are no implicit backups. Prefer environment credentials over command-line keys to avoid exposing secrets in shell history.
 
-Alternatively, install globally with `npm install -g @searchsuite/cli` and run `searchsuite`.
+Alternatively, install globally with `npm install -g @seekagent/cli` and run `seekagent`.
 
 [CLI README →](packages/cli/README.md) · [Full command reference →](docs/cli.md)
 
 ### TypeScript SDK
 
 ```sh
-npm install searchsuite
+npm install @seekagent/sdk
 ```
 
 With `TAVILY_API_KEY` configured in your server environment:
 
 ```ts
-import { SearchSuite } from 'searchsuite'
+import { SeekAgent } from '@seekagent/sdk'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const response = await client.search({
   engine: 'tavily:advanced',
   query: 'Recent advances in AI agent search',
@@ -107,14 +114,14 @@ All listed providers support search. The first engine for each provider is its d
 | AnySearch | `web` | — | `ANYSEARCH_API_KEY` (optional) |
 | TinyFish | `web` | Yes | `TINYFISH_API_KEY` |
 
-Alibaba additionally requires an explicit workspace origin (`baseUrl` in the SDK, `SEARCHSUITE_ALIBABA_BASE_URL` in the CLI). AnySearch supports anonymous search when explicitly selected. Provider capabilities, models, result limits and charges vary; see the [provider guide](docs/providers.md). Use `searchsuite/catalog` for programmatic provider metadata.
+Alibaba additionally requires an explicit workspace origin (`baseUrl` in the SDK, `SEEKAGENT_ALIBABA_BASE_URL` in the CLI). AnySearch supports anonymous search when explicitly selected. Provider capabilities, models, result limits and charges vary; see the [provider guide](docs/providers.md). Use `@seekagent/sdk/catalog` for programmatic provider metadata.
 
 ## Reliable search, on your terms
 
 Choose a primary engine and explicit backups. The optional router tries routes sequentially, only when an eligible failure occurs.
 
 ```sh
-npx @searchsuite/cli search Node.js documentation \
+npx @seekagent/cli search Node.js documentation \
   --provider tavily --backup tinyfish --backup exa:neural \
   --max-results 5 --timeout-ms 15000
 ```
@@ -122,10 +129,10 @@ npx @searchsuite/cli search Node.js documentation \
 The same policy in TypeScript:
 
 ```ts
-import { SearchRouter, SearchSuite } from 'searchsuite'
+import { SearchRouter, SeekAgent } from '@seekagent/sdk'
 
 const router = new SearchRouter({
-  client: new SearchSuite(),
+  client: new SeekAgent(),
   routes: [
     { provider: 'tavily' },
     { provider: 'tinyfish' },
@@ -153,7 +160,7 @@ Requires credentials for each configured provider. [Routing guide →](docs/rout
 Give your coding agent this installation prompt:
 
 ```text
-Install SearchSuite for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/searchsuite/SKILL.md. Install the skill in your supported skill directory and set up the published @searchsuite/cli package. Check Node.js 24+ and run npx @searchsuite/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
+Install SeekAgent for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md. Install the skill in your supported skill directory and set up the published @seekagent/cli package. Check Node.js 24+ and run npx @seekagent/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
 ```
 
 Once configured:
@@ -171,11 +178,11 @@ The CLI validates capabilities strictly and writes normalized JSON on stdout by 
 | `2` | Invalid arguments or configuration |
 | `130` / `143` | Interrupted / terminated |
 
-[Agent workflow →](skills/searchsuite/SKILL.md) · [Output and exit status reference →](docs/cli.md#output-and-exit-status)
+[Agent workflow →](skills/seekagent/SKILL.md) · [Output and exit status reference →](docs/cli.md#output-and-exit-status)
 
 ## Design principles
 
-![SearchSuite architecture](docs/architecture.svg)
+![SeekAgent architecture](docs/architecture.svg)
 
 - **Provider-native, type-safe.** Preserve provider-specific options and use normalized results without pretending all engines have identical capabilities.
 - **Lightweight.** Native `fetch`, `AbortSignal`, ESM and zero runtime dependencies in the SDK. Commander lives only in the separate CLI.
@@ -188,8 +195,8 @@ The CLI validates capabilities strictly and writes normalized JSON on stdout by 
 
 ```text
 packages/
-├── sdk/       # searchsuite: providers, client, router, catalog, tests
-└── cli/       # @searchsuite/cli: commands, output, onboarding, tests
+├── sdk/       # @seekagent/sdk: providers, client, router, catalog, tests
+└── cli/       # @seekagent/cli: commands, output, onboarding, tests
 examples/      # private workspace consumer
 docs/          # public guides
 skills/        # reusable agent workflow

@@ -1,13 +1,13 @@
-# Contributing to SearchSuite
+# Contributing to SeekAgent
 
-Thank you for helping improve SearchSuite. Contributions are welcome for the
+Thank you for helping improve SeekAgent. Contributions are welcome for the
 framework-independent TypeScript SDK, its providers, the separate CLI, tests, examples,
 and public documentation. Please keep changes within the current project scope
 described in [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md).
 
 ## Development setup
 
-SearchSuite requires Node.js 24 or newer, Corepack, and the repository-pinned
+SeekAgent requires Node.js 24 or newer, Corepack, and the repository-pinned
 pnpm 10.32.1.
 
 ```sh
@@ -90,7 +90,7 @@ items:
 - Keep credentials in server-side environment variables or a secret manager.
 - Remove personal queries, user data, authorization material, cookies, and
   identifying metadata from fixtures and reproductions.
-- Treat provider payloads and SearchSuite `raw` fields as sensitive even after
+- Treat provider payloads and SeekAgent `raw` fields as sensitive even after
   known credential-shaped fields have been redacted. Include only the smallest
   safe fragment needed for a test.
 - Before committing, review staged changes and generated artifacts for secrets.
@@ -99,7 +99,7 @@ items:
 
 ## v0.1 boundaries
 
-SearchSuite v0.1 is the unified Search SDK plus the Baidu, Doubao, Tavily, Exa,
+SeekAgent v0.1 is the unified Search SDK plus the Baidu, Doubao, Tavily, Exa,
 and Serper adapters. Do not add a dsh plugin, `web_fetch`, Extract, Crawl,
 automatic retry or fallback, provider routing, result fusion, reranking,
 caching, gateway, operational layer, composition layer, or SaaS functionality.

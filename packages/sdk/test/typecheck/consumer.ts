@@ -1,11 +1,11 @@
 import {
-  SearchSuite,
+  SeekAgent,
   type SearchResponse,
   type SearchResponseFor,
   type WebFetchProvider,
 } from '../../src/index.js'
 
-const client = new SearchSuite()
+const client = new SeekAgent()
 const response = await client.search({
   engine: 'tavily:advanced',
   query: 'type inference',
@@ -22,7 +22,7 @@ const providerResponse = await client.search({
 const providerTyped: SearchResponseFor<'exa'> = providerResponse
 void providerTyped
 
-const anysearch = await new SearchSuite({ providers: { anysearch: {} } }).search({
+const anysearch = await new SeekAgent({ providers: { anysearch: {} } }).search({
   provider: 'anysearch',
   query: 'anonymous web search',
 })
@@ -113,15 +113,15 @@ await client.search({
   },
 })
 
-const tinyfishSearch: SearchResponse<'tinyfish:web'> = await new SearchSuite({ providers: { tinyfish: { apiKey: 'test', fetchBaseUrl: 'https://example.com' } } }).search({ provider: 'tinyfish', query: 'test', providerOptions: { page: 0, domainType: 'news' } })
-const tinyfishFetch = await new SearchSuite().fetch({ provider: 'tinyfish', url: 'https://example.com', providerOptions: { format: 'html', ttl: 0 } })
+const tinyfishSearch: SearchResponse<'tinyfish:web'> = await new SeekAgent({ providers: { tinyfish: { apiKey: 'test', fetchBaseUrl: 'https://example.com' } } }).search({ provider: 'tinyfish', query: 'test', providerOptions: { page: 0, domainType: 'news' } })
+const tinyfishFetch = await new SeekAgent().fetch({ provider: 'tinyfish', url: 'https://example.com', providerOptions: { format: 'html', ttl: 0 } })
 const tinyfishId: 'tinyfish' = tinyfishFetch.provider
 void tinyfishSearch
 void tinyfishId
 // @ts-expect-error TinyFish search does not support Tavily options.
-await new SearchSuite().search({ provider: 'tinyfish', query: 'test', providerOptions: { includeAnswer: true } })
+await new SeekAgent().search({ provider: 'tinyfish', query: 'test', providerOptions: { includeAnswer: true } })
 // @ts-expect-error TinyFish fetch only supports text and HTML representations.
-await new SearchSuite().fetch({ provider: 'tinyfish', url: 'https://example.com', providerOptions: { format: 'json' } })
+await new SeekAgent().fetch({ provider: 'tinyfish', url: 'https://example.com', providerOptions: { format: 'json' } })
 
 import { parseSearchEngine, providerCatalog, readProviderApiKey, type ProviderCatalogEntry } from '../../src/catalog.js'
 import type { SearchEngine as CatalogSearchEngine } from '../../src/index.js'

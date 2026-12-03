@@ -45,7 +45,7 @@ export type {
   SearchEngineForProvider,
   SearchOptionsFor,
   SearchResult,
-  SearchSuiteOptions,
+  SeekAgentOptions,
   SearchUsage,
   SearchWarning,
   SearchEngine,
@@ -63,7 +63,7 @@ export type {
   WebFetchResult,
 } from './types.js'
 export type { ProviderCapabilities } from './capabilities.js'
-export { SearchSuite } from './client.js'
+export { SeekAgent } from './client.js'
 export { SearchRouter } from './router.js'
 export type {
   RoutedSearchRequest,
@@ -85,7 +85,7 @@ export {
   RateLimitError,
   SearchAbortedError,
   SearchRoutingError,
-  SearchSuiteError,
+  SeekAgentError,
   SearchTimeoutError,
   UnsupportedCapabilityError,
 } from './errors.js'

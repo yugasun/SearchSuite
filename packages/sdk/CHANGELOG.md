@@ -1,4 +1,6 @@
-# searchsuite
+# @seekagent/sdk
+
+The SDK continues the history of `searchsuite` under the new package name `@seekagent/sdk`, starting at 0.6.0 with the SeekAgent API names. Historical entries below are unchanged; the existing npm package remains untouched.
 
 ## 0.6.0
 
