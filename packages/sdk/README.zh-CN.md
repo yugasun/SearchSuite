@@ -1,6 +1,6 @@
 # @seekagent/sdk
 
-[English](README.md) · [项目主页](https://github.com/yugasun/SearchSuite) · [交互式代码示例](https://searchsuite.vercel.app/#demo) · [开发文档](https://github.com/yugasun/SearchSuite/blob/main/docs/README.md)
+[English](README.md) · [项目主页](https://github.com/yugasun/SeekAgent) · [交互式代码示例](https://seekagent-ai.vercel.app/#demo) · [开发文档](https://github.com/yugasun/SeekAgent/blob/main/docs/README.md)
 
 [![npm](https://img.shields.io/npm/v/@seekagent/sdk)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
@@ -85,7 +85,7 @@ console.log(response.results, response.routing)
 | AnySearch | `web` | — | `ANYSEARCH_API_KEY`（可选） |
 | TinyFish | `web` | 支持 | `TINYFISH_API_KEY` |
 
-阿里云需要显式配置工作空间 `baseUrl`，AnySearch 支持匿名搜索。所有引擎模式、能力和选项见 [Provider 指南](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md)。
+阿里云需要显式配置工作空间 `baseUrl`，AnySearch 支持匿名搜索。所有引擎模式、能力和选项见 [Provider 指南](https://github.com/yugasun/SeekAgent/blob/main/docs/providers.md)。
 
 静态 Provider 元数据无需初始化服务或发起请求即可读取：
 
@@ -99,11 +99,11 @@ console.log(providerCatalog.map(({ id, engines, fetch }) => ({ id, engines, fetc
 
 ![SeekAgent 架构图](docs/architecture.svg)
 
-- [入门指南](https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md)
-- [API 参考](https://github.com/yugasun/SearchSuite/blob/main/docs/api-reference.md)
-- [Provider 指南](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md)
-- [主备路由](https://github.com/yugasun/SearchSuite/blob/main/docs/routing.md)
-- [独立 CLI](https://github.com/yugasun/SearchSuite/tree/main/packages/cli)
-- [示例代码](https://github.com/yugasun/SearchSuite/tree/main/examples)
+- [入门指南](https://github.com/yugasun/SeekAgent/blob/main/docs/getting-started.md)
+- [API 参考](https://github.com/yugasun/SeekAgent/blob/main/docs/api-reference.md)
+- [Provider 指南](https://github.com/yugasun/SeekAgent/blob/main/docs/providers.md)
+- [主备路由](https://github.com/yugasun/SeekAgent/blob/main/docs/routing.md)
+- [独立 CLI](https://github.com/yugasun/SeekAgent/tree/main/packages/cli)
+- [示例代码](https://github.com/yugasun/SeekAgent/tree/main/examples)
 
 [MIT License](LICENSE)

@@ -1,6 +1,6 @@
 # @seekagent/sdk
 
-[中文文档](README.zh-CN.md) · [SeekAgent](https://github.com/yugasun/SearchSuite) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [Documentation](https://github.com/yugasun/SearchSuite/blob/main/docs/README.md)
+[中文文档](README.zh-CN.md) · [SeekAgent](https://github.com/yugasun/SeekAgent) · [Interactive snippet builder](https://seekagent-ai.vercel.app/#demo) · [Documentation](https://github.com/yugasun/SeekAgent/blob/main/docs/README.md)
 
 [![npm](https://img.shields.io/npm/v/@seekagent/sdk)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
@@ -85,7 +85,7 @@ With credentials for both routes, the router tries the backup only on eligible f
 | AnySearch | `web` | — | `ANYSEARCH_API_KEY` (optional) |
 | TinyFish | `web` | Yes | `TINYFISH_API_KEY` |
 
-Alibaba requires an explicit workspace `baseUrl`. AnySearch permits anonymous search. The [provider guide](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md) documents all engine modes, capabilities and options.
+Alibaba requires an explicit workspace `baseUrl`. AnySearch permits anonymous search. The [provider guide](https://github.com/yugasun/SeekAgent/blob/main/docs/providers.md) documents all engine modes, capabilities and options.
 
 Static provider metadata is available without initializing providers or issuing requests:
 
@@ -99,11 +99,11 @@ console.log(providerCatalog.map(({ id, engines, fetch }) => ({ id, engines, fetc
 
 ![SeekAgent architecture](docs/architecture.svg)
 
-- [Getting started](https://github.com/yugasun/SearchSuite/blob/main/docs/getting-started.md)
-- [API reference](https://github.com/yugasun/SearchSuite/blob/main/docs/api-reference.md)
-- [Providers](https://github.com/yugasun/SearchSuite/blob/main/docs/providers.md)
-- [SearchRouter](https://github.com/yugasun/SearchSuite/blob/main/docs/routing.md)
-- [Standalone CLI](https://github.com/yugasun/SearchSuite/tree/main/packages/cli)
-- [Examples](https://github.com/yugasun/SearchSuite/tree/main/examples)
+- [Getting started](https://github.com/yugasun/SeekAgent/blob/main/docs/getting-started.md)
+- [API reference](https://github.com/yugasun/SeekAgent/blob/main/docs/api-reference.md)
+- [Providers](https://github.com/yugasun/SeekAgent/blob/main/docs/providers.md)
+- [SearchRouter](https://github.com/yugasun/SeekAgent/blob/main/docs/routing.md)
+- [Standalone CLI](https://github.com/yugasun/SeekAgent/tree/main/packages/cli)
+- [Examples](https://github.com/yugasun/SeekAgent/tree/main/examples)
 
 [MIT License](LICENSE)

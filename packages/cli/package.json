@@ -10,13 +10,13 @@
     "ai-agent",
     "content-fetch"
   ],
-  "homepage": "https://searchsuite.vercel.app",
+  "homepage": "https://seekagent-ai.vercel.app",
   "bugs": {
-    "url": "https://github.com/yugasun/SearchSuite/issues"
+    "url": "https://github.com/yugasun/SeekAgent/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/yugasun/SearchSuite.git",
+    "url": "git+https://github.com/yugasun/SeekAgent.git",
     "directory": "packages/cli"
   },
   "license": "MIT",

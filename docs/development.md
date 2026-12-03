@@ -7,8 +7,8 @@ package manager pinned in `package.json`: pnpm 10.32.1.
 ## Set up the repository
 
 ```sh
-git clone https://github.com/yugasun/SearchSuite.git
-cd SearchSuite
+git clone https://github.com/yugasun/SeekAgent.git
+cd SeekAgent
 corepack enable
 corepack prepare pnpm@10.32.1 --activate
 pnpm install --frozen-lockfile
@@ -180,7 +180,7 @@ must bootstrap the two new packages before enabling automated publication:
    then CLI. Confirm `@seekagent/sdk` 0.6.0 is available before publishing
    `@seekagent/cli` 0.1.0, whose dependency references the new SDK package.
 3. Configure npm Trusted Publisher separately for each of `@seekagent/sdk` and
-   `@seekagent/cli`, using the actual GitHub repository `yugasun/SearchSuite` and
+   `@seekagent/cli`, using the actual GitHub repository `yugasun/SeekAgent` and
    workflow filename `release.yml` (`.github/workflows/release.yml`). Once configured,
    the publish job uses GitHub's OIDC token without an npm token secret.
 4. Only after both packages are available and both Trusted Publisher configurations

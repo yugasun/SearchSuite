@@ -5,9 +5,9 @@
   <img src="site/brand/logo.svg" width="240" alt="SeekAgent">
 </picture>
 
-[中文文档](README.zh-CN.md) · [Website](https://searchsuite.vercel.app) · [Interactive snippet builder](https://searchsuite.vercel.app/#demo) · [Documentation](docs/README.md)
+[中文文档](README.zh-CN.md) · [Website](https://seekagent-ai.vercel.app) · [Interactive snippet builder](https://seekagent-ai.vercel.app/#demo) · [Documentation](docs/README.md)
 
-[![CI](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SearchSuite/actions/workflows/ci.yml)
+[![CI](https://github.com/yugasun/SeekAgent/actions/workflows/ci.yml/badge.svg)](https://github.com/yugasun/SeekAgent/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/@seekagent/sdk?label=SDK)](https://www.npmjs.com/package/@seekagent/sdk)
 ![Node.js >=24](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)
 ![ESM only](https://img.shields.io/badge/modules-ESM--only-blue)
@@ -27,7 +27,7 @@ Connect **11 search providers** and **5 page-content providers** through one con
 | Search, retrieve pages or configure ordered backups from a terminal | [`@seekagent/cli`](packages/cli/README.md) — standalone CLI |
 | Give a shell-capable AI agent a reusable search workflow | [SeekAgent Skill](skills/seekagent/SKILL.md) — uses the CLI |
 
-Requires Node.js 24+. The SDK is ESM-only. Try the [interactive snippet builder](https://searchsuite.vercel.app/#demo) to configure search, fetch or ordered backup examples in your browser and copy a CLI or TypeScript snippet. The demo generates examples locally without making provider requests or requiring API keys.
+Requires Node.js 24+. The SDK is ESM-only. Try the [interactive snippet builder](https://seekagent-ai.vercel.app/#demo) to configure search, fetch or ordered backup examples in your browser and copy a CLI or TypeScript snippet. The demo generates examples locally without making provider requests or requiring API keys.
 
 ## Quick start
 
@@ -160,7 +160,7 @@ Requires credentials for each configured provider. [Routing guide →](docs/rout
 Give your coding agent this installation prompt:
 
 ```text
-Install SeekAgent for me using the skill instructions at https://github.com/yugasun/SearchSuite/blob/main/skills/seekagent/SKILL.md. Install the skill in your supported skill directory and set up the published @seekagent/cli package. Check Node.js 24+ and run npx @seekagent/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
+Install SeekAgent for me using the skill instructions at https://github.com/yugasun/SeekAgent/blob/main/skills/seekagent/SKILL.md. Install the skill in your supported skill directory and set up the published @seekagent/cli package. Check Node.js 24+ and run npx @seekagent/cli providers to check configured providers. Guide me to configure my preferred provider if needed, without requesting API keys in chat. Confirm that the skill is ready to use.
 ```
 
 Once configured:

@@ -11,8 +11,8 @@ SeekAgent requires Node.js 24 or newer, Corepack, and the repository-pinned
 pnpm 10.32.1.
 
 ```sh
-git clone https://github.com/yugasun/SearchSuite.git
-cd SearchSuite
+git clone https://github.com/yugasun/SeekAgent.git
+cd SeekAgent
 corepack enable
 corepack prepare pnpm@10.32.1 --activate
 pnpm install --frozen-lockfile
