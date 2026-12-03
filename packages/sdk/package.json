@@ -1,6 +1,6 @@
 {
   "name": "searchsuite",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A type-safe, zero-dependency TypeScript SDK for search and web content across eleven providers.",
   "keywords": [
     "search",
